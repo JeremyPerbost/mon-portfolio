@@ -1,4 +1,15 @@
 import bullet from "./assets/balle.png";
+import tileBlank from "./assets/tile_blank.png";
+import decorBarbelerHorizontal from "./assets/decor/barbeler_horizontal.png";
+import decorBarbelerVertical from "./assets/decor/barbeler_vertical.png";
+import decorBlocAntichar from "./assets/decor/bloc_antichar.png";
+import corpse from "./assets/decor/cadavre.png";
+import debris from "./assets/decor/debris.png";
+import decorFlaque1 from "./assets/decor/flaque1.png";
+import decorFlaque2 from "./assets/decor/flaque2.png";
+import decorFlaque3 from "./assets/decor/flaque3.png";
+import decorMitrailletteDroite from "./assets/decor/mitraillette_droite.png";
+import decorMitrailletteGauche from "./assets/decor/mitraillette_gauche.png";
 import enemyDown from "./assets/soldat_ennemi_down.png";
 import enemyLeft from "./assets/soldat_ennemi_left.png";
 import enemyRight from "./assets/soldat_ennemi_right.png";
@@ -14,6 +25,17 @@ import playerShotUp from "./assets/spritesheet_player/player_shot_up.png";
 
 const sources = {
   bullet,
+  tileBlank,
+  decorBarbelerHorizontal,
+  decorBarbelerVertical,
+  decorBlocAntichar,
+  corpse,
+  debris,
+  decorFlaque1,
+  decorFlaque2,
+  decorFlaque3,
+  decorMitrailletteDroite,
+  decorMitrailletteGauche,
   enemyDown,
   enemyLeft,
   enemyRight,

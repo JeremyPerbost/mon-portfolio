@@ -5,6 +5,12 @@ export const COLORS = { dark: "#222323", light: "#f0f6f0" };
 
 const PLAYER_SPEED = 175;
 const BULLET_SPEED = 430;
+const TILE_SIZE = 32;
+const DECOR_ASSETS = [
+  "decorBarbelerHorizontal", "decorBarbelerVertical", "decorBlocAntichar",
+  "decorFlaque1", "decorFlaque2", "decorFlaque3",
+  "decorMitrailletteDroite", "decorMitrailletteGauche",
+];
 const directionVectors = {
   up: { x: 0, y: -1 }, right: { x: 1, y: 0 }, down: { x: 0, y: 1 }, left: { x: -1, y: 0 },
 };
@@ -27,12 +33,47 @@ function createEnemy(zoneX, zoneY, index, localX, localY, formation = false) {
     facing: "down",
     cooldown: 0.8 + (hashCoordinates(zoneX, zoneY, index + 40) % 120) / 100,
     alive: true,
+    corpse: false,
     formation,
     patrolAxis: seed & 1 ? "x" : "y",
     patrolDirection: seed & 2 ? 1 : -1,
     strafeDirection: seed & 4 ? 1 : -1,
-    decisionTimer: 0.8 + (seed % 140) / 100,
+    moveDirection: seed & 1 ? (seed & 2 ? "right" : "left") : (seed & 2 ? "down" : "up"),
+    behavior: "patrol",
+    decisionTimer: 0,
+    shotAnimation: 0,
   };
+}
+
+function createDecor(zoneX, zoneY, enemies) {
+  const decor = [];
+  const occupied = new Set();
+  const count = 30 + (hashCoordinates(zoneX, zoneY, 301) % 15);
+  let attempt = 0;
+  while (decor.length < count && attempt < 180) {
+    const seed = hashCoordinates(zoneX * 31 + attempt, zoneY * 37 - attempt, 700 + attempt);
+    const tileX = 1 + (seed % 28);
+    const tileY = 1 + ((seed >>> 7) % 28);
+    const key = `${tileX},${tileY}`;
+    const x = zoneX * WORLD_ZONE_SIZE + tileX * TILE_SIZE;
+    const y = zoneY * WORLD_ZONE_SIZE + tileY * TILE_SIZE;
+    const centerX = x + TILE_SIZE / 2;
+    const centerY = y + TILE_SIZE / 2;
+    const nearInitialPlayer = zoneX === 0 && zoneY === 0 && Math.hypot(centerX - 480, centerY - 480) < 120;
+    const nearEnemy = enemies.some((enemy) => Math.hypot(centerX - enemy.x, centerY - enemy.y) < 42);
+    if (!occupied.has(key) && !nearInitialPlayer && !nearEnemy) {
+      occupied.add(key);
+      decor.push({
+        id: `${zoneKey(zoneX, zoneY)}-decor-${decor.length}`,
+        x,
+        y,
+        asset: DECOR_ASSETS[(seed >>> 13) % DECOR_ASSETS.length],
+        crushed: false,
+      });
+    }
+    attempt += 1;
+  }
+  return decor;
 }
 
 function createZone(zoneX, zoneY) {
@@ -80,7 +121,7 @@ function createZone(zoneX, zoneY) {
     if (zoneX === 0 && zoneY === 0) enemies[0].alive = false;
   }
 
-  return { x: zoneX, y: zoneY, enemies, formation };
+  return { x: zoneX, y: zoneY, enemies, formation, decor: createDecor(zoneX, zoneY, enemies) };
 }
 
 function getZone(game, zoneX, zoneY) {
@@ -133,9 +174,11 @@ function moveFormation(zone, delta) {
     if (!enemy.alive) return;
     if (formation.axis === "x") enemy.x += movement;
     else enemy.y += movement;
-    enemy.facing = formation.axis === "x"
-      ? (formation.direction > 0 ? "right" : "left")
-      : (formation.direction > 0 ? "down" : "up");
+    if (enemy.shotAnimation === 0) {
+      enemy.facing = formation.axis === "x"
+        ? (formation.direction > 0 ? "right" : "left")
+        : (formation.direction > 0 ? "down" : "up");
+    }
   });
   formation.travelled += Math.abs(movement);
   if (formation.travelled >= formation.range) {
@@ -144,40 +187,52 @@ function moveFormation(zone, delta) {
   }
 }
 
-function moveSoloEnemy(enemy, player, delta) {
+function chooseSoloMovement(enemy, player) {
   const dx = player.x - enemy.x;
   const dy = player.y - enemy.y;
   const distance = Math.hypot(dx, dy);
+  const dominantHorizontal = Math.abs(dx) >= Math.abs(dy);
+  const towardHorizontal = dx >= 0 ? "right" : "left";
+  const towardVertical = dy >= 0 ? "down" : "up";
+  const awayHorizontal = dx >= 0 ? "left" : "right";
+  const awayVertical = dy >= 0 ? "up" : "down";
+
+  if (distance > 760) {
+    enemy.behavior = "patrol";
+    if (enemy.patrolAxis === "x") enemy.moveDirection = enemy.patrolDirection > 0 ? "right" : "left";
+    else enemy.moveDirection = enemy.patrolDirection > 0 ? "down" : "up";
+  } else if (distance > 310) {
+    enemy.behavior = "chase";
+    enemy.moveDirection = dominantHorizontal ? towardHorizontal : towardVertical;
+  } else if (distance < 145) {
+    enemy.behavior = "retreat";
+    enemy.moveDirection = dominantHorizontal ? awayHorizontal : awayVertical;
+  } else if (Math.min(Math.abs(dx), Math.abs(dy)) > 52) {
+    enemy.behavior = "align";
+    enemy.moveDirection = Math.abs(dx) < Math.abs(dy) ? towardHorizontal : towardVertical;
+  } else {
+    enemy.behavior = "strafe";
+    if (dominantHorizontal) enemy.moveDirection = enemy.strafeDirection > 0 ? "down" : "up";
+    else enemy.moveDirection = enemy.strafeDirection > 0 ? "right" : "left";
+  }
+}
+
+function moveSoloEnemy(enemy, player, delta) {
   enemy.decisionTimer -= delta;
   if (enemy.decisionTimer <= 0) {
-    enemy.decisionTimer = 1.1 + (hashCoordinates(Math.round(enemy.x), Math.round(enemy.y), Math.round(distance)) % 120) / 100;
-    enemy.strafeDirection *= -1;
-    if (distance > 760) enemy.patrolDirection *= -1;
+    const seed = hashCoordinates(Math.round(enemy.x), Math.round(enemy.y), Math.round(player.x + player.y));
+    enemy.decisionTimer = 0.45 + (seed % 45) / 100;
+    if (seed % 3 === 0) enemy.strafeDirection *= -1;
+    if (seed % 5 === 0) enemy.patrolDirection *= -1;
+    chooseSoloMovement(enemy, player);
   }
 
-  let direction;
-  let speed = 56;
-  if (distance > 760) {
-    direction = enemy.patrolAxis === "x" ? { x: enemy.patrolDirection, y: 0 } : { x: 0, y: enemy.patrolDirection };
-    speed = 38;
-  } else if (distance > 310) {
-    direction = Math.abs(dx) >= Math.abs(dy) ? { x: Math.sign(dx), y: 0 } : { x: 0, y: Math.sign(dy) };
-  } else if (distance < 145) {
-    direction = Math.abs(dx) >= Math.abs(dy) ? { x: -Math.sign(dx), y: 0 } : { x: 0, y: -Math.sign(dy) };
-    speed = 66;
-  } else if (Math.min(Math.abs(dx), Math.abs(dy)) > 52) {
-    direction = Math.abs(dx) < Math.abs(dy) ? { x: Math.sign(dx), y: 0 } : { x: 0, y: Math.sign(dy) };
-    speed = 48;
-  } else {
-    direction = Math.abs(dx) >= Math.abs(dy)
-      ? { x: 0, y: enemy.strafeDirection }
-      : { x: enemy.strafeDirection, y: 0 };
-    speed = 44;
-  }
-
+  const direction = directionVectors[enemy.moveDirection] || directionVectors.down;
+  const speeds = { patrol: 38, chase: 56, retreat: 66, align: 48, strafe: 44 };
+  const speed = speeds[enemy.behavior] * (enemy.shotAnimation > 0 ? 0.35 : 1);
   enemy.x += direction.x * speed * delta;
   enemy.y += direction.y * speed * delta;
-  enemy.facing = facingFromVector(direction.x, direction.y, enemy.facing);
+  if (enemy.shotAnimation === 0) enemy.facing = enemy.moveDirection;
 }
 
 function updateEnemies(game, delta) {
@@ -188,6 +243,7 @@ function updateEnemies(game, delta) {
     zone.enemies.forEach((enemy) => {
       if (!enemy.alive) return;
       enemy.cooldown = Math.max(0, enemy.cooldown - delta);
+      enemy.shotAnimation = Math.max(0, enemy.shotAnimation - delta);
       if (!enemy.formation) moveSoloEnemy(enemy, player, delta);
       const dx = player.x - enemy.x;
       const dy = player.y - enemy.y;
@@ -195,10 +251,18 @@ function updateEnemies(game, delta) {
       if (distance < 470 && Math.min(Math.abs(dx), Math.abs(dy)) < 58 && enemy.cooldown === 0) {
         enemy.facing = facingFromVector(dx, dy, enemy.facing);
         createBullet(game, "enemy", enemy.x, enemy.y, enemy.facing);
+        enemy.shotAnimation = 0.24;
         enemy.cooldown = 1.25 + (hashCoordinates(Math.round(enemy.x), Math.round(enemy.y), game.score) % 80) / 100;
       }
     });
   });
+}
+
+function killEnemy(game, enemy) {
+  if (!enemy.alive) return;
+  enemy.alive = false;
+  enemy.corpse = true;
+  game.score += 100;
 }
 
 function updateBullets(game, delta) {
@@ -213,7 +277,7 @@ function updateBullets(game, delta) {
       const zones = getNearbyZones(game, bullet.x, bullet.y);
       for (const zone of zones) {
         const enemy = zone.enemies.find((item) => item.alive && Math.hypot(item.x - bullet.x, item.y - bullet.y) < 18);
-        if (enemy) { enemy.alive = false; game.score += 100; return false; }
+        if (enemy) { killEnemy(game, enemy); return false; }
       }
     } else if (player.invulnerable === 0 && Math.hypot(player.x - bullet.x, player.y - bullet.y) < 17) {
       player.lives -= 1;
@@ -228,8 +292,16 @@ function updateBullets(game, delta) {
 function eliminateRunOverEnemies(game) {
   getNearbyZones(game, game.player.x, game.player.y).forEach((zone) => zone.enemies.forEach((enemy) => {
     if (!enemy.alive || Math.hypot(enemy.x - game.player.x, enemy.y - game.player.y) >= 28) return;
-    enemy.alive = false;
-    game.score += 100;
+    killEnemy(game, enemy);
+  }));
+}
+
+function crushDecor(game) {
+  getNearbyZones(game, game.player.x, game.player.y).forEach((zone) => zone.decor.forEach((item) => {
+    if (item.crushed) return;
+    const centerX = item.x + TILE_SIZE / 2;
+    const centerY = item.y + TILE_SIZE / 2;
+    if (Math.abs(centerX - game.player.x) < 28 && Math.abs(centerY - game.player.y) < 28) item.crushed = true;
   }));
 }
 
@@ -250,6 +322,7 @@ export function updateTerminalGame(game, delta, input = {}) {
   player.x += moveX * PLAYER_SPEED * delta;
   player.y += moveY * PLAYER_SPEED * delta;
   if (moveX || moveY) { player.animation += delta; game.distance += PLAYER_SPEED * delta; }
+  crushDecor(game);
   eliminateRunOverEnemies(game);
 
   if (input.shoot && player.cooldown === 0) {
@@ -280,6 +353,27 @@ export function drawTerminalGame(ctx, game, assets) {
   const cameraX = game.player.x - TERMINAL_WIDTH / 2;
   const cameraY = game.player.y - TERMINAL_HEIGHT / 2;
   const zones = getNearbyZones(game, game.player.x, game.player.y);
+
+  const firstTileX = Math.floor(cameraX / TILE_SIZE);
+  const firstTileY = Math.floor(cameraY / TILE_SIZE);
+  const lastTileX = Math.ceil((cameraX + TERMINAL_WIDTH) / TILE_SIZE);
+  const lastTileY = Math.ceil((cameraY + TERMINAL_HEIGHT) / TILE_SIZE);
+  for (let tileY = firstTileY; tileY <= lastTileY; tileY += 1) {
+    for (let tileX = firstTileX; tileX <= lastTileX; tileX += 1) {
+      ctx.drawImage(assets.tileBlank, Math.floor(tileX * TILE_SIZE - cameraX), Math.floor(tileY * TILE_SIZE - cameraY), TILE_SIZE, TILE_SIZE);
+    }
+  }
+
+  zones.forEach((zone) => zone.decor.forEach((item) => {
+    if (!isVisible(item.x + 16, item.y + 16, cameraX, cameraY, 32)) return;
+    ctx.drawImage(assets[item.crushed ? "debris" : item.asset], Math.round(item.x - cameraX), Math.round(item.y - cameraY), TILE_SIZE, TILE_SIZE);
+  }));
+
+  zones.forEach((zone) => zone.enemies.forEach((enemy) => {
+    if (!enemy.corpse || !isVisible(enemy.x, enemy.y, cameraX, cameraY)) return;
+    ctx.drawImage(assets.corpse, Math.round(enemy.x - cameraX - 16), Math.round(enemy.y - cameraY - 16), 32, 32);
+  }));
+
   zones.forEach((zone) => zone.enemies.forEach((enemy) => {
     if (!enemy.alive || !isVisible(enemy.x, enemy.y, cameraX, cameraY)) return;
     const image = assets[`enemy${enemy.facing[0].toUpperCase()}${enemy.facing.slice(1)}`];

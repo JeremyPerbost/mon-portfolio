@@ -8,6 +8,8 @@ test("crée un monde extensible avec la palette imposée", () => {
   const formations = [...game.zones.values()].filter((zone) => zone.formation);
   expect(formations.length).toBeGreaterThan(0);
   expect(formations.every((zone) => zone.enemies.length >= 16 && zone.enemies.length <= 32)).toBe(true);
+  expect([...game.zones.values()].every((zone) => zone.decor.length >= 30)).toBe(true);
+  expect([...game.zones.values()].flatMap((zone) => zone.decor).every((item) => item.x % 32 === 0 && item.y % 32 === 0)).toBe(true);
 });
 
 test("le tank peut tirer et traverser une ouverture entre deux zones", () => {
@@ -59,5 +61,33 @@ test("élimine un soldat lorsque le tank lui roule dessus", () => {
   updateTerminalGame(game, 0.01, { x: 0, y: 0, shoot: false });
 
   expect(enemy.alive).toBe(false);
+  expect(enemy.corpse).toBe(true);
   expect(game.score).toBe(100);
+});
+
+test("remplace un élément de décor écrasé par des débris persistants", () => {
+  const game = createTerminalGame();
+  const decor = game.zones.get("0,0").decor[0];
+  game.player.x = decor.x + 16;
+  game.player.y = decor.y + 16;
+  game.running = true;
+  updateTerminalGame(game, 0.01, { x: 0, y: 0, shoot: false });
+
+  expect(decor.crushed).toBe(true);
+});
+
+test("oriente un soldat vers le tank pendant son tir", () => {
+  const game = createTerminalGame();
+  const enemy = game.zones.get("0,0").enemies.find((item) => item.alive);
+  game.player.x = enemy.x + 220;
+  game.player.y = enemy.y;
+  enemy.cooldown = 0;
+  enemy.decisionTimer = 10;
+  enemy.moveDirection = "up";
+  game.running = true;
+  updateTerminalGame(game, 0.01, { x: 0, y: 0, shoot: false });
+
+  expect(enemy.facing).toBe("right");
+  expect(enemy.shotAnimation).toBeGreaterThan(0);
+  expect(game.bullets.some((bullet) => bullet.owner === "enemy" && bullet.vx > 0 && bullet.vy === 0)).toBe(true);
 });

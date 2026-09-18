@@ -1,6 +1,6 @@
 # Terminal
 
-Jeu de tir Canvas dans une arène ouverte infinie. Le tank avance dans un monde sans murs et affronte des soldats seuls ou organisés en formations.
+Jeu de tir Canvas dans une arène ouverte infinie pavée de tuiles 32×32. Le tank avance dans un monde sans murs et affronte des soldats seuls ou organisés en formations.
 
 - `TerminalGame.js` : composant React, chargement des images et contrôles clavier, souris et tactiles.
 - `terminalEngine.js` : génération infinie, caméra, patrouilles, ennemis, projectiles et rendu.
@@ -10,4 +10,4 @@ Jeu de tir Canvas dans une arène ouverte infinie. Le tank avance dans un monde 
 
 Commandes : flèches ou ZQSD pour se déplacer, Espace ou clic pour tirer. Sur mobile, les commandes sont affichées sous le Canvas.
 
-Chaque zone peut générer des soldats indépendants ou une patrouille structurée en grille de 8×2, 8×3 ou 8×4 soldats. La grille entière avance en formation sur un axe. Le tank et les soldats se déplacent uniquement horizontalement ou verticalement. Un soldat est éliminé si le tank lui roule dessus. Le Canvas conserve toujours son ratio 16:9 et l’animation de tir garde la même taille que le tank au repos.
+Chaque zone génère un décor reproductible et des soldats indépendants ou une patrouille structurée en grille de 8×2, 8×3 ou 8×4 soldats. Un décor écrasé devient un tas de débris et un soldat éliminé laisse un cadavre persistant. Les soldats choisissent périodiquement entre patrouille, poursuite, alignement, recul et déplacement latéral, toujours sur un seul axe. Au moment de tirer, leur sprite reste orienté vers le tank. Le Canvas conserve toujours son ratio 16:9.
