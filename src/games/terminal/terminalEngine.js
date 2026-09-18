@@ -6,6 +6,8 @@ export const COLORS = { dark: "#222323", light: "#f0f6f0" };
 const PLAYER_SPEED = 175;
 const BULLET_SPEED = 430;
 const TILE_SIZE = 32;
+const ENEMY_SIZE = 16;
+const ENEMY_BULLET_SIZE = 7;
 const DECOR_ASSETS = [
   "decorBarbelerHorizontal", "decorBarbelerVertical", "decorBlocAntichar",
   "decorFlaque1", "decorFlaque2", "decorFlaque3",
@@ -302,10 +304,10 @@ function updateBullets(game, delta) {
     if (bullet.owner === "player") {
       const zones = getNearbyZones(game, bullet.x, bullet.y);
       for (const zone of zones) {
-        const enemy = zone.enemies.find((item) => item.alive && Math.hypot(item.x - bullet.x, item.y - bullet.y) < 18);
+        const enemy = zone.enemies.find((item) => item.alive && Math.hypot(item.x - bullet.x, item.y - bullet.y) < 14);
         if (enemy) { killEnemy(game, enemy); return false; }
       }
-    } else if (player.invulnerable === 0 && Math.hypot(player.x - bullet.x, player.y - bullet.y) < 17) {
+    } else if (player.invulnerable === 0 && Math.hypot(player.x - bullet.x, player.y - bullet.y) < 14) {
       player.lives -= 1;
       player.invulnerable = 1.2;
       if (player.lives <= 0) { game.running = false; game.gameOver = true; }
@@ -413,7 +415,13 @@ export function drawTerminalGame(ctx, game, assets) {
 
   zones.forEach((zone) => zone.enemies.forEach((enemy) => {
     if (!enemy.corpse || !isVisible(enemy.x, enemy.y, cameraX, cameraY)) return;
-    ctx.drawImage(assets.corpse, Math.round(enemy.x - cameraX - 16), Math.round(enemy.y - cameraY - 16), 32, 32);
+    ctx.drawImage(
+      assets.corpse,
+      Math.round(enemy.x - cameraX - ENEMY_SIZE / 2),
+      Math.round(enemy.y - cameraY - ENEMY_SIZE / 2),
+      ENEMY_SIZE,
+      ENEMY_SIZE,
+    );
   }));
 
   zones.forEach((zone) => zone.enemies.forEach((enemy) => {
@@ -423,10 +431,13 @@ export function drawTerminalGame(ctx, game, assets) {
     const columns = horizontal ? 3 : 2;
     const frameCount = horizontal ? 9 : 3;
     const frame = Math.floor(continuousAnimation * 8 + (hashCoordinates(Math.round(enemy.x), Math.round(enemy.y), 91) % frameCount)) % frameCount;
-    drawSheetFrame(ctx, image, frame, enemy.x - cameraX, enemy.y - cameraY, 32, columns);
+    drawSheetFrame(ctx, image, frame, enemy.x - cameraX, enemy.y - cameraY, ENEMY_SIZE, columns);
   }));
 
-  game.bullets.forEach((bullet) => ctx.drawImage(assets.bullet, Math.round(bullet.x - cameraX - 7), Math.round(bullet.y - cameraY - 7), 14, 14));
+  game.bullets.forEach((bullet) => {
+    const size = bullet.owner === "enemy" ? ENEMY_BULLET_SIZE : 14;
+    ctx.drawImage(assets.bullet, Math.round(bullet.x - cameraX - size / 2), Math.round(bullet.y - cameraY - size / 2), size, size);
+  });
 
   const player = game.player;
   if (player.invulnerable === 0 || Math.floor(player.invulnerable * 12) % 2 === 0) {
