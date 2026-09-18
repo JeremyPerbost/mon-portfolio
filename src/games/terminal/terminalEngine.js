@@ -76,6 +76,24 @@ function createDecor(zoneX, zoneY, enemies) {
   return decor;
 }
 
+function createHealthBonuses(zoneX, zoneY, seed, enemies, decor) {
+  if (!(zoneX === 0 && zoneY === 0) && seed % 4 !== 0) return [];
+  for (let attempt = 0; attempt < 60; attempt += 1) {
+    const positionSeed = hashCoordinates(zoneX + attempt, zoneY - attempt, seed + 1200);
+    const tileX = 2 + (positionSeed % 26);
+    const tileY = 2 + ((positionSeed >>> 8) % 26);
+    const x = zoneX * WORLD_ZONE_SIZE + tileX * TILE_SIZE + TILE_SIZE / 2;
+    const y = zoneY * WORLD_ZONE_SIZE + tileY * TILE_SIZE + TILE_SIZE / 2;
+    const awayFromPlayer = !(zoneX === 0 && zoneY === 0) || Math.hypot(x - 480, y - 480) > 150;
+    const awayFromEnemies = enemies.every((enemy) => Math.hypot(x - enemy.x, y - enemy.y) > 48);
+    const awayFromDecor = decor.every((item) => Math.hypot(x - (item.x + 16), y - (item.y + 16)) > 40);
+    if (awayFromPlayer && awayFromEnemies && awayFromDecor) {
+      return [{ id: `${zoneKey(zoneX, zoneY)}-health`, x, y, collected: false }];
+    }
+  }
+  return [];
+}
+
 function createZone(zoneX, zoneY) {
   const seed = hashCoordinates(zoneX, zoneY, 17);
   const hasFormation = !(zoneX === 0 && zoneY === 0) && seed % 3 === 0;
@@ -121,7 +139,15 @@ function createZone(zoneX, zoneY) {
     if (zoneX === 0 && zoneY === 0) enemies[0].alive = false;
   }
 
-  return { x: zoneX, y: zoneY, enemies, formation, decor: createDecor(zoneX, zoneY, enemies) };
+  const decor = createDecor(zoneX, zoneY, enemies);
+  return {
+    x: zoneX,
+    y: zoneY,
+    enemies,
+    formation,
+    decor,
+    healthBonuses: createHealthBonuses(zoneX, zoneY, seed, enemies, decor),
+  };
 }
 
 function getZone(game, zoneX, zoneY) {
@@ -298,10 +324,18 @@ function eliminateRunOverEnemies(game) {
 
 function crushDecor(game) {
   getNearbyZones(game, game.player.x, game.player.y).forEach((zone) => zone.decor.forEach((item) => {
-    if (item.crushed) return;
+    if (item.crushed || item.asset.startsWith("decorFlaque")) return;
     const centerX = item.x + TILE_SIZE / 2;
     const centerY = item.y + TILE_SIZE / 2;
     if (Math.abs(centerX - game.player.x) < 28 && Math.abs(centerY - game.player.y) < 28) item.crushed = true;
+  }));
+}
+
+function collectHealthBonuses(game) {
+  getNearbyZones(game, game.player.x, game.player.y).forEach((zone) => zone.healthBonuses.forEach((bonus) => {
+    if (bonus.collected || Math.hypot(bonus.x - game.player.x, bonus.y - game.player.y) >= 30) return;
+    bonus.collected = true;
+    game.player.lives += 1;
   }));
 }
 
@@ -323,6 +357,7 @@ export function updateTerminalGame(game, delta, input = {}) {
   player.y += moveY * PLAYER_SPEED * delta;
   if (moveX || moveY) { player.animation += delta; game.distance += PLAYER_SPEED * delta; }
   crushDecor(game);
+  collectHealthBonuses(game);
   eliminateRunOverEnemies(game);
 
   if (input.shoot && player.cooldown === 0) {
@@ -369,6 +404,13 @@ export function drawTerminalGame(ctx, game, assets) {
     ctx.drawImage(assets[item.crushed ? "debris" : item.asset], Math.round(item.x - cameraX), Math.round(item.y - cameraY), TILE_SIZE, TILE_SIZE);
   }));
 
+  const continuousAnimation = typeof performance === "undefined" ? 0 : performance.now() / 1000;
+  zones.forEach((zone) => zone.healthBonuses.forEach((bonus) => {
+    if (bonus.collected || !isVisible(bonus.x, bonus.y, cameraX, cameraY)) return;
+    const frame = Math.floor(continuousAnimation * 7) % 6;
+    drawSheetFrame(ctx, assets.healthBonus, frame, bonus.x - cameraX, bonus.y - cameraY, 32, 2);
+  }));
+
   zones.forEach((zone) => zone.enemies.forEach((enemy) => {
     if (!enemy.corpse || !isVisible(enemy.x, enemy.y, cameraX, cameraY)) return;
     ctx.drawImage(assets.corpse, Math.round(enemy.x - cameraX - 16), Math.round(enemy.y - cameraY - 16), 32, 32);
@@ -377,7 +419,11 @@ export function drawTerminalGame(ctx, game, assets) {
   zones.forEach((zone) => zone.enemies.forEach((enemy) => {
     if (!enemy.alive || !isVisible(enemy.x, enemy.y, cameraX, cameraY)) return;
     const image = assets[`enemy${enemy.facing[0].toUpperCase()}${enemy.facing.slice(1)}`];
-    ctx.drawImage(image, Math.round(enemy.x - cameraX - 16), Math.round(enemy.y - cameraY - 16), 32, 32);
+    const horizontal = enemy.facing === "left" || enemy.facing === "right";
+    const columns = horizontal ? 3 : 2;
+    const frameCount = horizontal ? 9 : 4;
+    const frame = Math.floor(continuousAnimation * 8 + (hashCoordinates(Math.round(enemy.x), Math.round(enemy.y), 91) % frameCount)) % frameCount;
+    drawSheetFrame(ctx, image, frame, enemy.x - cameraX, enemy.y - cameraY, 32, columns);
   }));
 
   game.bullets.forEach((bullet) => ctx.drawImage(assets.bullet, Math.round(bullet.x - cameraX - 7), Math.round(bullet.y - cameraY - 7), 14, 14));

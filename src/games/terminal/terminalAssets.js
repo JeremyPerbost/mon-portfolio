@@ -1,4 +1,5 @@
 import bullet from "./assets/balle.png";
+import healthBonus from "./assets/bonus_sante_spritesheet.png";
 import tileBlank from "./assets/tile_blank.png";
 import decorBarbelerHorizontal from "./assets/decor/barbeler_horizontal.png";
 import decorBarbelerVertical from "./assets/decor/barbeler_vertical.png";
@@ -10,10 +11,10 @@ import decorFlaque2 from "./assets/decor/flaque2.png";
 import decorFlaque3 from "./assets/decor/flaque3.png";
 import decorMitrailletteDroite from "./assets/decor/mitraillette_droite.png";
 import decorMitrailletteGauche from "./assets/decor/mitraillette_gauche.png";
-import enemyDown from "./assets/soldat_ennemi_down.png";
-import enemyLeft from "./assets/soldat_ennemi_left.png";
-import enemyRight from "./assets/soldat_ennemi_right.png";
-import enemyUp from "./assets/soldat_ennemi_up.png";
+import enemyDown from "./assets/soldat_walk_bas.png";
+import enemyLeft from "./assets/soldat_walk_left.png";
+import enemyRight from "./assets/soldat_walk_right.png";
+import enemyUp from "./assets/soldat_walk_up.png";
 import playerDown from "./assets/spritesheet_player/player_down.png";
 import playerLeft from "./assets/spritesheet_player/player_left.png";
 import playerRight from "./assets/spritesheet_player/player_right.png";
@@ -25,6 +26,7 @@ import playerShotUp from "./assets/spritesheet_player/player_shot_up.png";
 
 const sources = {
   bullet,
+  healthBonus,
   tileBlank,
   decorBarbelerHorizontal,
   decorBarbelerVertical,
