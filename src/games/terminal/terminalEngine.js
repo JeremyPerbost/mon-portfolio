@@ -421,7 +421,7 @@ export function drawTerminalGame(ctx, game, assets) {
     const image = assets[`enemy${enemy.facing[0].toUpperCase()}${enemy.facing.slice(1)}`];
     const horizontal = enemy.facing === "left" || enemy.facing === "right";
     const columns = horizontal ? 3 : 2;
-    const frameCount = horizontal ? 9 : 4;
+    const frameCount = horizontal ? 9 : 3;
     const frame = Math.floor(continuousAnimation * 8 + (hashCoordinates(Math.round(enemy.x), Math.round(enemy.y), 91) % frameCount)) % frameCount;
     drawSheetFrame(ctx, image, frame, enemy.x - cameraX, enemy.y - cameraY, 32, columns);
   }));
