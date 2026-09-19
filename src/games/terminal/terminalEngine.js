@@ -44,6 +44,7 @@ function createEnemy(zoneX, zoneY, index, localX, localY, formation = false) {
     behavior: "patrol",
     decisionTimer: 0,
     shotAnimation: 0,
+    blockedShot: false,
   };
 }
 
@@ -174,9 +175,9 @@ function facingFromVector(x, y, fallback = "down") {
   return fallback;
 }
 
-function createBullet(game, owner, x, y, facing) {
+function createBullet(game, owner, x, y, facing, ownerId = null) {
   const vector = directionVectors[facing];
-  game.bullets.push({ owner, x: x + vector.x * 20, y: y + vector.y * 20, vx: vector.x * BULLET_SPEED, vy: vector.y * BULLET_SPEED, life: 2 });
+  game.bullets.push({ owner, ownerId, x: x + vector.x * 20, y: y + vector.y * 20, vx: vector.x * BULLET_SPEED, vy: vector.y * BULLET_SPEED, life: 2 });
 }
 
 export function createTerminalGame() {
@@ -193,13 +194,30 @@ export function createTerminalGame() {
   return game;
 }
 
-function moveFormation(zone, delta) {
+function moveFormation(zone, player, delta) {
   if (!zone.formation) return;
   const formation = zone.formation;
-  const speed = 48;
+  const living = zone.enemies.filter((enemy) => enemy.alive);
+  if (living.length <= zone.enemies.length / 2) {
+    living.forEach((enemy) => { enemy.formation = false; enemy.decisionTimer = 0; });
+    zone.formation = null;
+    return;
+  }
+  const centerX = living.reduce((sum, enemy) => sum + enemy.x, 0) / living.length;
+  const centerY = living.reduce((sum, enemy) => sum + enemy.y, 0) / living.length;
+  const dx = player.x - centerX;
+  const dy = player.y - centerY;
+  const distance = Math.hypot(dx, dy);
+  formation.decisionTimer = (formation.decisionTimer || 0) - delta;
+  if (distance < 900 && formation.decisionTimer <= 0) {
+    const closing = distance > 240;
+    formation.axis = closing ? (Math.abs(dx) >= Math.abs(dy) ? "x" : "y") : (Math.abs(dx) >= Math.abs(dy) ? "y" : "x");
+    formation.direction = closing ? Math.sign(formation.axis === "x" ? dx : dy) || 1 : (formation.direction || 1);
+    formation.decisionTimer = 0.55;
+  }
+  const speed = distance < 900 ? 58 : 48;
   const movement = speed * delta * formation.direction;
-  zone.enemies.forEach((enemy) => {
-    if (!enemy.alive) return;
+  living.forEach((enemy) => {
     if (formation.axis === "x") enemy.x += movement;
     else enemy.y += movement;
     if (enemy.shotAnimation === 0) {
@@ -208,27 +226,61 @@ function moveFormation(zone, delta) {
         : (formation.direction > 0 ? "down" : "up");
     }
   });
-  formation.travelled += Math.abs(movement);
-  if (formation.travelled >= formation.range) {
-    formation.travelled = 0;
-    formation.direction *= -1;
+  if (distance >= 900) {
+    formation.travelled += Math.abs(movement);
+    if (formation.travelled >= formation.range) {
+      formation.travelled = 0;
+      formation.direction *= -1;
+    }
   }
 }
 
-function chooseSoloMovement(enemy, player) {
+function incomingPlayerShot(enemy, bullets) {
+  return bullets.find((bullet) => {
+    if (bullet.owner !== "player") return false;
+    const directionX = Math.sign(bullet.vx);
+    const directionY = Math.sign(bullet.vy);
+    const ahead = (enemy.x - bullet.x) * directionX + (enemy.y - bullet.y) * directionY;
+    const lateral = Math.abs((enemy.x - bullet.x) * directionY - (enemy.y - bullet.y) * directionX);
+    return ahead > 0 && ahead < 150 && lateral < 25;
+  });
+}
+
+function chooseSoloMovement(enemy, player, allies, incomingShot) {
   const dx = player.x - enemy.x;
   const dy = player.y - enemy.y;
   const distance = Math.hypot(dx, dy);
+  const nearbyAllies = allies.filter((ally) => ally !== enemy && ally.alive && Math.hypot(ally.x - enemy.x, ally.y - enemy.y) < 360);
   const dominantHorizontal = Math.abs(dx) >= Math.abs(dy);
   const towardHorizontal = dx >= 0 ? "right" : "left";
   const towardVertical = dy >= 0 ? "down" : "up";
   const awayHorizontal = dx >= 0 ? "left" : "right";
   const awayVertical = dy >= 0 ? "up" : "down";
 
-  if (distance > 760) {
+  if (incomingShot) {
+    enemy.behavior = "dodge";
+    enemy.moveDirection = incomingShot.vx !== 0
+      ? (enemy.strafeDirection > 0 ? "down" : "up")
+      : (enemy.strafeDirection > 0 ? "right" : "left");
+  } else if (enemy.blockedShot) {
+    enemy.behavior = "strafe";
+    enemy.moveDirection = dominantHorizontal
+      ? (enemy.strafeDirection > 0 ? "down" : "up")
+      : (enemy.strafeDirection > 0 ? "right" : "left");
+  } else if (distance > 760) {
     enemy.behavior = "patrol";
     if (enemy.patrolAxis === "x") enemy.moveDirection = enemy.patrolDirection > 0 ? "right" : "left";
     else enemy.moveDirection = enemy.patrolDirection > 0 ? "down" : "up";
+  } else if (nearbyAllies.length > 0 && distance > 180 && distance < 600 && enemy.id.charCodeAt(enemy.id.length - 1) % 3 !== 0) {
+    const side = enemy.strafeDirection;
+    const flankX = player.x + (dominantHorizontal ? 0 : side * 95);
+    const flankY = player.y + (dominantHorizontal ? side * 95 : 0);
+    const flankDx = flankX - enemy.x;
+    const flankDy = flankY - enemy.y;
+    enemy.behavior = "flank";
+    enemy.moveDirection = Math.abs(flankDx) >= Math.abs(flankDy)
+      ? (flankDx >= 0 ? "right" : "left")
+      : (flankDy >= 0 ? "down" : "up");
   } else if (distance > 310) {
     enemy.behavior = "chase";
     enemy.moveDirection = dominantHorizontal ? towardHorizontal : towardVertical;
@@ -245,40 +297,63 @@ function chooseSoloMovement(enemy, player) {
   }
 }
 
-function moveSoloEnemy(enemy, player, delta) {
+function moveSoloEnemy(enemy, player, allies, bullets, delta) {
+  const incomingShot = incomingPlayerShot(enemy, bullets);
+  if (incomingShot && enemy.behavior !== "dodge") enemy.decisionTimer = 0;
   enemy.decisionTimer -= delta;
   if (enemy.decisionTimer <= 0) {
     const seed = hashCoordinates(Math.round(enemy.x), Math.round(enemy.y), Math.round(player.x + player.y));
-    enemy.decisionTimer = 0.45 + (seed % 45) / 100;
+    enemy.decisionTimer = incomingShot ? 0.22 : 0.45 + (seed % 45) / 100;
     if (seed % 3 === 0) enemy.strafeDirection *= -1;
     if (seed % 5 === 0) enemy.patrolDirection *= -1;
-    chooseSoloMovement(enemy, player);
+    chooseSoloMovement(enemy, player, allies, incomingShot);
   }
 
   const direction = directionVectors[enemy.moveDirection] || directionVectors.down;
-  const speeds = { patrol: 38, chase: 56, retreat: 66, align: 48, strafe: 44 };
+  const speeds = { patrol: 38, chase: 56, retreat: 66, align: 48, strafe: 52, flank: 60, dodge: 92 };
   const speed = speeds[enemy.behavior] * (enemy.shotAnimation > 0 ? 0.35 : 1);
   enemy.x += direction.x * speed * delta;
   enemy.y += direction.y * speed * delta;
   if (enemy.shotAnimation === 0) enemy.facing = enemy.moveDirection;
 }
 
+function allyBlocksShot(enemy, player, facing, allies) {
+  const vector = directionVectors[facing];
+  const startX = enemy.x + vector.x * 20;
+  const startY = enemy.y + vector.y * 20;
+  const playerDistance = (player.x - startX) * vector.x + (player.y - startY) * vector.y;
+  return allies.some((ally) => {
+    if (!ally.alive || ally === enemy) return false;
+    const ahead = (ally.x - startX) * vector.x + (ally.y - startY) * vector.y;
+    const sideways = Math.abs((ally.x - startX) * vector.y - (ally.y - startY) * vector.x);
+    return ahead > -ENEMY_SIZE / 2 && ahead < playerDistance - 17 && sideways < ENEMY_SIZE / 2 + ENEMY_BULLET_SIZE / 2 + 2;
+  });
+}
+
 function updateEnemies(game, delta) {
   const player = game.player;
   const zones = getNearbyZones(game, player.x, player.y);
+  const allies = zones.flatMap((zone) => zone.enemies).filter((enemy) => enemy.alive);
   zones.forEach((zone) => {
-    moveFormation(zone, delta);
+    moveFormation(zone, player, delta);
     zone.enemies.forEach((enemy) => {
       if (!enemy.alive) return;
       enemy.cooldown = Math.max(0, enemy.cooldown - delta);
       enemy.shotAnimation = Math.max(0, enemy.shotAnimation - delta);
-      if (!enemy.formation) moveSoloEnemy(enemy, player, delta);
+      if (!enemy.formation) moveSoloEnemy(enemy, player, allies, game.bullets, delta);
       const dx = player.x - enemy.x;
       const dy = player.y - enemy.y;
       const distance = Math.hypot(dx, dy);
-      if (distance < 470 && Math.min(Math.abs(dx), Math.abs(dy)) < 58 && enemy.cooldown === 0) {
-        enemy.facing = facingFromVector(dx, dy, enemy.facing);
-        createBullet(game, "enemy", enemy.x, enemy.y, enemy.facing);
+      if (distance < 470 && Math.min(Math.abs(dx), Math.abs(dy)) < 18 && enemy.cooldown === 0) {
+        const firingDirection = facingFromVector(dx, dy, enemy.facing);
+        if (allyBlocksShot(enemy, player, firingDirection, allies)) {
+          enemy.blockedShot = true;
+          enemy.decisionTimer = 0;
+          return;
+        }
+        enemy.blockedShot = false;
+        enemy.facing = firingDirection;
+        createBullet(game, "enemy", enemy.x, enemy.y, enemy.facing, enemy.id);
         enemy.shotAnimation = 0.24;
         enemy.cooldown = 1.25 + (hashCoordinates(Math.round(enemy.x), Math.round(enemy.y), game.score) % 80) / 100;
       }
@@ -286,34 +361,55 @@ function updateEnemies(game, delta) {
   });
 }
 
-function killEnemy(game, enemy) {
+function killEnemy(game, enemy, awardScore = true) {
   if (!enemy.alive) return;
   enemy.alive = false;
   enemy.corpse = true;
-  game.score += 100;
+  if (awardScore) game.score += 100;
+}
+
+function segmentHit(startX, startY, endX, endY, targetX, targetY, radius) {
+  const dx = endX - startX;
+  const dy = endY - startY;
+  const lengthSquared = dx * dx + dy * dy;
+  const position = lengthSquared === 0 ? 0 : Math.max(0, Math.min(1, ((targetX - startX) * dx + (targetY - startY) * dy) / lengthSquared));
+  const differenceX = startX + dx * position - targetX;
+  const differenceY = startY + dy * position - targetY;
+  return differenceX * differenceX + differenceY * differenceY < radius * radius ? position : null;
 }
 
 function updateBullets(game, delta) {
   const player = game.player;
   game.bullets = game.bullets.filter((bullet) => {
+    const startX = bullet.x;
+    const startY = bullet.y;
     bullet.x += bullet.vx * delta;
     bullet.y += bullet.vy * delta;
     bullet.life -= delta;
     if (bullet.life <= 0) return false;
 
-    if (bullet.owner === "player") {
-      const zones = getNearbyZones(game, bullet.x, bullet.y);
-      for (const zone of zones) {
-        const enemy = zone.enemies.find((item) => item.alive && Math.hypot(item.x - bullet.x, item.y - bullet.y) < 14);
-        if (enemy) { killEnemy(game, enemy); return false; }
+    let firstHit = null;
+    const zones = getNearbyZones(game, bullet.x, bullet.y);
+    for (const zone of zones) {
+      for (const enemy of zone.enemies) {
+        if (!enemy.alive || enemy.id === bullet.ownerId) continue;
+        const position = segmentHit(startX, startY, bullet.x, bullet.y, enemy.x, enemy.y, bullet.owner === "player" ? 14 : 11);
+        if (position !== null && (!firstHit || position < firstHit.position)) firstHit = { target: enemy, position };
       }
-    } else if (player.invulnerable === 0 && Math.hypot(player.x - bullet.x, player.y - bullet.y) < 14) {
+    }
+    if (bullet.owner === "enemy") {
+      const position = segmentHit(startX, startY, bullet.x, bullet.y, player.x, player.y, 17);
+      if (position !== null && (!firstHit || position < firstHit.position)) firstHit = { target: player, position };
+    }
+    if (!firstHit) return true;
+    if (firstHit.target !== player) {
+      killEnemy(game, firstHit.target, bullet.owner === "player");
+    } else if (player.invulnerable === 0) {
       player.lives -= 1;
       player.invulnerable = 1.2;
       if (player.lives <= 0) { game.running = false; game.gameOver = true; }
-      return false;
     }
-    return true;
+    return false;
   });
 }
 

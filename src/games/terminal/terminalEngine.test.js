@@ -115,3 +115,76 @@ test("oriente un soldat vers le tank pendant son tir", () => {
   expect(enemy.shotAnimation).toBeGreaterThan(0);
   expect(game.bullets.some((bullet) => bullet.owner === "enemy" && bullet.vx > 0 && bullet.vy === 0)).toBe(true);
 });
+
+test("un projectile ennemi tue le premier soldat touché sans donner de points au joueur", () => {
+  const game = createTerminalGame();
+  const [target, shooter] = game.zones.get("0,0").enemies.filter((enemy) => enemy.alive);
+  game.player.x = 100;
+  game.player.y = 100;
+  target.x = 500;
+  target.y = 500;
+  shooter.x = 400;
+  shooter.y = 500;
+  game.bullets.push({ owner: "enemy", ownerId: shooter.id, x: 470, y: 500, vx: 430, vy: 0, life: 1 });
+  game.running = true;
+  updateTerminalGame(game, 0.07, { x: 0, y: 0, shoot: false });
+
+  expect(target.alive).toBe(false);
+  expect(target.corpse).toBe(true);
+  expect(shooter.alive).toBe(true);
+  expect(game.score).toBe(0);
+});
+
+test("un soldat attend une ligne de tir libre puis tire quand son allié se décale", () => {
+  const game = createTerminalGame();
+  const [shooter, blocker] = game.zones.get("0,0").enemies.filter((enemy) => enemy.alive);
+  shooter.x = 300;
+  shooter.y = 300;
+  shooter.cooldown = 0;
+  shooter.decisionTimer = 10;
+  blocker.x = 380;
+  blocker.y = 300;
+  blocker.decisionTimer = 10;
+  game.player.x = 500;
+  game.player.y = 300;
+  game.running = true;
+  updateTerminalGame(game, 0.01, { x: 0, y: 0, shoot: false });
+
+  expect(shooter.blockedShot).toBe(true);
+  expect(game.bullets.some((bullet) => bullet.ownerId === shooter.id)).toBe(false);
+
+  blocker.y += 100;
+  updateTerminalGame(game, 0.01, { x: 0, y: 0, shoot: false });
+  expect(game.bullets.some((bullet) => bullet.ownerId === shooter.id)).toBe(true);
+});
+
+test("une formation se réorganise en soldats autonomes après de lourdes pertes", () => {
+  const game = createTerminalGame();
+  const zone = [...game.zones.values()].find((item) => item.formation);
+  const [zoneX, zoneY] = [zone.x, zone.y];
+  game.player.x = zoneX * 960 + 480;
+  game.player.y = zoneY * 960 + 480;
+  zone.enemies.slice(0, Math.ceil(zone.enemies.length / 2)).forEach((enemy) => { enemy.alive = false; });
+  game.running = true;
+  updateTerminalGame(game, 0.01, { x: 0, y: 0, shoot: false });
+
+  expect(zone.formation).toBeNull();
+  expect(zone.enemies.filter((enemy) => enemy.alive).every((enemy) => enemy.formation === false)).toBe(true);
+});
+
+test("un soldat esquive latéralement une balle du tank qui approche", () => {
+  const game = createTerminalGame();
+  const enemy = game.zones.get("0,0").enemies.find((item) => item.alive);
+  enemy.x = 400;
+  enemy.y = 300;
+  enemy.decisionTimer = 10;
+  game.player.x = 600;
+  game.player.y = 300;
+  game.bullets.push({ owner: "player", x: 300, y: 300, vx: 430, vy: 0, life: 1 });
+  game.running = true;
+  updateTerminalGame(game, 0.01, { x: 0, y: 0, shoot: false });
+
+  expect(enemy.behavior).toBe("dodge");
+  expect(enemy.x).toBe(400);
+  expect(enemy.y).not.toBe(300);
+});
