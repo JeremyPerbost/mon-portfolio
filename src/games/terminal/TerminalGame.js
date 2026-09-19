@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { createTerminalGame, drawTerminalGame, TERMINAL_HEIGHT, TERMINAL_WIDTH, updateTerminalGame } from "./terminalEngine";
+import { createTerminalGame, drawTerminalGame, INITIAL_TANK_SPEED, TERMINAL_HEIGHT, TERMINAL_WIDTH, updateTerminalGame } from "./terminalEngine";
 import { loadTerminalAssets } from "./terminalAssets";
 import "./TerminalGame.css";
 
@@ -19,7 +19,7 @@ export default function TerminalGame() {
   const shootRef = useRef(false);
   const [ready, setReady] = useState(false);
   const [running, setRunning] = useState(false);
-  const [hud, setHud] = useState({ score: 0, lives: 3, distance: 0 });
+  const [hud, setHud] = useState({ score: 0, speed: INITIAL_TANK_SPEED, distance: 0 });
 
   const start = () => {
     if (!assetsRef.current) return;
@@ -28,7 +28,7 @@ export default function TerminalGame() {
     gameRef.current = next;
     keysRef.current = [];
     shootRef.current = false;
-    setHud({ score: 0, lives: 3, distance: 0 });
+    setHud({ score: 0, speed: INITIAL_TANK_SPEED, distance: 0 });
     setRunning(true);
     canvasRef.current?.focus();
   };
@@ -69,7 +69,7 @@ export default function TerminalGame() {
     const ctx = canvas.getContext("2d");
     let frame;
     let previous = performance.now();
-    let previousHud = "0,3,0";
+    let previousHud = `0,${INITIAL_TANK_SPEED},0`;
 
     const loop = (now) => {
       const delta = Math.min((now - previous) / 1000, 0.035);
@@ -85,12 +85,11 @@ export default function TerminalGame() {
       drawTerminalGame(ctx, game, assetsRef.current);
 
       const distance = Math.floor(game.distance / 32);
-      const hudKey = `${game.score},${game.player.lives},${distance}`;
+      const hudKey = `${game.score},${game.player.speed},${distance}`;
       if (hudKey !== previousHud) {
         previousHud = hudKey;
-        setHud({ score: game.score, lives: game.player.lives, distance });
+        setHud({ score: game.score, speed: game.player.speed, distance });
       }
-      if (game.gameOver) setRunning(false);
       frame = requestAnimationFrame(loop);
     };
     frame = requestAnimationFrame(loop);
@@ -128,7 +127,7 @@ export default function TerminalGame() {
   return (
     <div className="terminal-game">
       <div className="terminal-game__bar">
-        <span>TERMINAL</span><span>SCORE {hud.score}</span><span>VIES {"■".repeat(hud.lives)}</span><span>DISTANCE {hud.distance}</span>
+        <span>TERMINAL</span><span>SCORE {hud.score}</span><span>VITESSE {hud.speed}</span><span>DISTANCE {hud.distance}</span>
       </div>
       <div className="terminal-game__screen" ref={screenRef}>
         <canvas
@@ -136,7 +135,7 @@ export default function TerminalGame() {
           width={TERMINAL_WIDTH}
           height={TERMINAL_HEIGHT}
           tabIndex={0}
-          aria-label="Jeu Terminal. Déplacez le tank dans le labyrinthe infini et tirez sur les soldats ennemis."
+          aria-label="Jeu Terminal. Déplacez le tank dans le monde infini et tirez sur les soldats ennemis. Les tirs et les contacts ralentissent le tank."
           onKeyDown={(event) => handleKey(event, true)}
           onKeyUp={(event) => handleKey(event, false)}
           onBlur={stopInputs}
@@ -147,12 +146,15 @@ export default function TerminalGame() {
         />
         {!running && (
           <button type="button" className="terminal-game__start" onClick={start} disabled={!ready}>
-            {ready ? (gameRef.current.gameOver ? "RECOMMENCER" : "COMMENCER") : "CHARGEMENT"}
+            {ready ? "COMMENCER" : "CHARGEMENT"}
           </button>
         )}
       </div>
       <div className="terminal-game__footer">
         <span>FLÈCHES / ZQSD</span>
+        {running && hud.speed === 0 && (
+          <button type="button" className="terminal-game__restart" onClick={start}>RECOMMENCER</button>
+        )}
         <div className="terminal-game__pad" aria-label="Contrôles tactiles">
           {[["↑", "up"], ["←", "left"], ["↓", "down"], ["→", "right"]].map(([label, direction]) => (
             <button
