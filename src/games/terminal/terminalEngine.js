@@ -249,22 +249,36 @@ function moveFormation(zone, player, delta) {
   }
 }
 
-function createTankImpact(game, x, y) {
-  const tileX = Math.floor(x / TILE_SIZE) * TILE_SIZE;
-  const tileY = Math.floor(y / TILE_SIZE) * TILE_SIZE;
+function storeTankImpact(game, tileX, tileY) {
   const existing = game.impacts.find((impact) => impact.x === tileX && impact.y === tileY);
   if (!existing) {
     game.impacts.push({ x: tileX, y: tileY });
     if (game.impacts.length > 300) game.impacts.shift();
   }
-  game.explosions.push({ x, y, age: 0 });
+}
+
+function createTankExplosion(game, x, y, leavesImpact) {
+  if (leavesImpact) {
+    const tileX = Math.floor(x / TILE_SIZE) * TILE_SIZE;
+    const tileY = Math.floor(y / TILE_SIZE) * TILE_SIZE;
+    game.explosions.push({
+      x: tileX + TILE_SIZE / 2,
+      y: tileY + TILE_SIZE / 2,
+      age: 0,
+      pendingImpact: { x: tileX, y: tileY },
+    });
+    return;
+  }
+  game.explosions.push({ x, y, age: 0, pendingImpact: null });
 }
 
 function updateExplosions(game, delta) {
   const duration = EXPLOSION_FRAME_DURATION * EXPLOSION_FRAME_COUNT;
   game.explosions = game.explosions.filter((explosion) => {
     explosion.age += delta;
-    return explosion.age < duration;
+    if (explosion.age < duration) return true;
+    if (explosion.pendingImpact) storeTankImpact(game, explosion.pendingImpact.x, explosion.pendingImpact.y);
+    return false;
   });
 }
 
@@ -445,9 +459,7 @@ function updateBullets(game, delta) {
     if (!firstHit) return true;
     if (firstHit.target !== player) {
       if (bullet.owner === "player") {
-        const impactX = startX + (bullet.x - startX) * firstHit.position;
-        const impactY = startY + (bullet.y - startY) * firstHit.position;
-        createTankImpact(game, impactX, impactY);
+        createTankExplosion(game, firstHit.target.x, firstHit.target.y, false);
       }
       killEnemy(game, firstHit.target, bullet.owner === "player");
     } else if (player.invulnerable === 0) {
@@ -460,7 +472,7 @@ function updateBullets(game, delta) {
 
   game.bullets = game.bullets.filter((bullet) => {
     const expired = bullet.life <= 0 || (bullet.remainingDistance !== null && bullet.remainingDistance !== undefined && bullet.remainingDistance <= 0);
-    if (expired && bullet.owner === "player") createTankImpact(game, bullet.x, bullet.y);
+    if (expired && bullet.owner === "player") createTankExplosion(game, bullet.x, bullet.y, true);
     return !expired;
   });
 }

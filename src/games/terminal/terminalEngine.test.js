@@ -200,13 +200,17 @@ test("un obus du tank s'écrase au sol après une portée limitée", () => {
   for (let step = 0; step < 9; step += 1) updateTerminalGame(game, 0.1, { x: 0, y: 0, shoot: false });
 
   expect(game.bullets.some((bullet) => bullet.owner === "player")).toBe(false);
-  expect(game.impacts).toHaveLength(1);
-  expect(game.impacts[0].x % 32).toBe(0);
-  expect(game.impacts[0].y % 32).toBe(0);
+  expect(game.impacts).toHaveLength(0);
   expect(game.explosions).toHaveLength(1);
+  expect((game.explosions[0].x - 16) % 32).toBe(0);
+  expect((game.explosions[0].y - 16) % 32).toBe(0);
+  expect(game.explosions[0].pendingImpact).toEqual({
+    x: game.explosions[0].x - 16,
+    y: game.explosions[0].y - 16,
+  });
 });
 
-test("un obus crée aussi un impact lorsqu'il touche un soldat", () => {
+test("un soldat touché laisse son cadavre sans tuile d'impact concurrente", () => {
   const game = createTerminalGame();
   game.zones.forEach((zone) => zone.enemies.forEach((enemy) => { enemy.alive = false; }));
   const enemy = game.zones.get("0,0").enemies[0];
@@ -219,8 +223,15 @@ test("un obus crée aussi un impact lorsqu'il touche un soldat", () => {
   updateTerminalGame(game, 0.25, { x: 0, y: 0, shoot: true });
 
   expect(enemy.alive).toBe(false);
-  expect(game.impacts).toHaveLength(1);
+  expect(enemy.corpse).toBe(true);
+  expect(game.impacts).toHaveLength(0);
   expect(game.explosions).toHaveLength(1);
+  expect(game.explosions[0].x).toBe(enemy.x);
+  expect(game.explosions[0].y).toBe(enemy.y);
+  expect(game.explosions[0].pendingImpact).toBeNull();
+  updateTerminalGame(game, 0.5, { x: 0, y: 0, shoot: false });
+  expect(game.explosions).toHaveLength(0);
+  expect(game.impacts).toHaveLength(0);
 });
 
 test("l'animation d'explosion disparaît après ses six images", () => {
@@ -231,9 +242,12 @@ test("l'animation d'explosion disparaît après ses six images", () => {
   updateTerminalGame(game, 0.01, { x: 0, y: 0, shoot: true });
   for (let step = 0; step < 9; step += 1) updateTerminalGame(game, 0.1, { x: 0, y: 0, shoot: false });
   expect(game.explosions).toHaveLength(1);
+  expect(game.impacts).toHaveLength(0);
+  const pendingImpact = { ...game.explosions[0].pendingImpact };
   updateTerminalGame(game, 0.5, { x: 0, y: 0, shoot: false });
   expect(game.explosions).toHaveLength(0);
   expect(game.impacts).toHaveLength(1);
+  expect(game.impacts[0]).toEqual(pendingImpact);
 });
 
 test("utilise l'animation de tir roulé seulement pendant un déplacement", () => {
