@@ -1,4 +1,4 @@
-import { COLORS, createTerminalGame, updateTerminalGame } from "./terminalEngine";
+import { COLORS, createTerminalGame, playerShotAssetName, updateTerminalGame } from "./terminalEngine";
 
 test("crée un monde extensible avec la palette imposée", () => {
   const game = createTerminalGame();
@@ -234,4 +234,17 @@ test("l'animation d'explosion disparaît après ses six images", () => {
   updateTerminalGame(game, 0.5, { x: 0, y: 0, shoot: false });
   expect(game.explosions).toHaveLength(0);
   expect(game.impacts).toHaveLength(1);
+});
+
+test("utilise l'animation de tir roulé seulement pendant un déplacement", () => {
+  const game = createTerminalGame();
+  game.running = true;
+  updateTerminalGame(game, 0.01, { x: 1, y: 0, shoot: true });
+
+  expect(game.player.moving).toBe(true);
+  expect(playerShotAssetName(game.player)).toBe("playerShotRunRight");
+
+  updateTerminalGame(game, 0.01, { x: 0, y: 0, shoot: true });
+  expect(game.player.moving).toBe(false);
+  expect(playerShotAssetName(game.player)).toBe("playerShotRight");
 });

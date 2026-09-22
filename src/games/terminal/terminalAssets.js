@@ -25,6 +25,10 @@ import playerShotDown from "./assets/spritesheet_player/player_shot_down.png";
 import playerShotLeft from "./assets/spritesheet_player/player_shot_left.png";
 import playerShotRight from "./assets/spritesheet_player/player_shot_right.png";
 import playerShotUp from "./assets/spritesheet_player/player_shot_up.png";
+import playerShotRunDown from "./assets/new_sprites/player_shot_down_run.png";
+import playerShotRunLeft from "./assets/new_sprites/player_shot_left_run.png";
+import playerShotRunRight from "./assets/new_sprites/player_shot_right_run.png";
+import playerShotRunUp from "./assets/new_sprites/player_shot_up_run.png";
 
 const sources = {
   bullet,
@@ -54,6 +58,10 @@ const sources = {
   playerShotLeft,
   playerShotRight,
   playerShotUp,
+  playerShotRunDown,
+  playerShotRunLeft,
+  playerShotRunRight,
+  playerShotRunUp,
 };
 
 export function loadTerminalAssets() {

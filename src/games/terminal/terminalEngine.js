@@ -194,7 +194,7 @@ function createBullet(game, owner, x, y, facing, ownerId = null) {
 
 export function createTerminalGame() {
   const game = {
-    player: { x: WORLD_ZONE_SIZE / 2, y: WORLD_ZONE_SIZE / 2, facing: "up", lives: 3, cooldown: 0, shotAnimation: 0, animation: 0, invulnerable: 0 },
+    player: { x: WORLD_ZONE_SIZE / 2, y: WORLD_ZONE_SIZE / 2, facing: "up", lives: 3, cooldown: 0, shotAnimation: 0, animation: 0, invulnerable: 0, moving: false },
     zones: new Map(),
     bullets: [],
     impacts: [],
@@ -503,6 +503,7 @@ export function updateTerminalGame(game, delta, input = {}) {
     if (player.facing === "left" || player.facing === "right") moveY = 0;
     else moveX = 0;
   }
+  player.moving = Boolean(moveX || moveY);
   if (moveX || moveY) player.facing = facingFromVector(moveX, moveY, player.facing);
   player.x += moveX * PLAYER_SPEED * delta;
   player.y += moveY * PLAYER_SPEED * delta;
@@ -528,6 +529,11 @@ function drawSheetFrame(ctx, image, frame, x, y, size = 44, columns = 2) {
 
 function isVisible(x, y, cameraX, cameraY, margin = 48) {
   return x > cameraX - margin && y > cameraY - margin && x < cameraX + TERMINAL_WIDTH + margin && y < cameraY + TERMINAL_HEIGHT + margin;
+}
+
+export function playerShotAssetName(player) {
+  const direction = `${player.facing[0].toUpperCase()}${player.facing.slice(1)}`;
+  return `playerShot${player.moving ? "Run" : ""}${direction}`;
 }
 
 export function drawTerminalGame(ctx, game, assets) {
@@ -605,7 +611,7 @@ export function drawTerminalGame(ctx, game, assets) {
     const screenY = player.y - cameraY;
     if (player.shotAnimation > 0) {
       const frame = Math.min(6, Math.floor((0.28 - player.shotAnimation) / 0.04));
-      const name = `playerShot${player.facing[0].toUpperCase()}${player.facing.slice(1)}`;
+      const name = playerShotAssetName(player);
       drawSheetFrame(ctx, assets[name], frame, screenX, screenY, 44, 3);
     } else {
       const frame = Math.floor(player.animation * 8) % 3;
