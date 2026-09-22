@@ -1,4 +1,6 @@
 import bullet from "./assets/balle.png";
+import tankExplosion from "./assets/new_sprites/explosion_anim.png";
+import tankImpact from "./assets/new_sprites/tuile_impact_balle_tank.png";
 import healthBonus from "./assets/bonus_sante_spritesheet.png";
 import tileBlank from "./assets/tile_blank.png";
 import decorBarbelerHorizontal from "./assets/decor/barbeler_horizontal.png";
@@ -26,6 +28,8 @@ import playerShotUp from "./assets/spritesheet_player/player_shot_up.png";
 
 const sources = {
   bullet,
+  tankExplosion,
+  tankImpact,
   healthBonus,
   tileBlank,
   decorBarbelerHorizontal,

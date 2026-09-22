@@ -8,6 +8,9 @@ const BULLET_SPEED = 430;
 const TILE_SIZE = 32;
 const ENEMY_SIZE = 16;
 const ENEMY_BULLET_SIZE = 7;
+const TANK_SHELL_RANGE = 320;
+const EXPLOSION_FRAME_DURATION = 0.075;
+const EXPLOSION_FRAME_COUNT = 6;
 const DECOR_ASSETS = [
   "decorBarbelerHorizontal", "decorBarbelerVertical", "decorBlocAntichar",
   "decorFlaque1", "decorFlaque2", "decorFlaque3",
@@ -177,7 +180,16 @@ function facingFromVector(x, y, fallback = "down") {
 
 function createBullet(game, owner, x, y, facing, ownerId = null) {
   const vector = directionVectors[facing];
-  game.bullets.push({ owner, ownerId, x: x + vector.x * 20, y: y + vector.y * 20, vx: vector.x * BULLET_SPEED, vy: vector.y * BULLET_SPEED, life: 2 });
+  game.bullets.push({
+    owner,
+    ownerId,
+    x: x + vector.x * 20,
+    y: y + vector.y * 20,
+    vx: vector.x * BULLET_SPEED,
+    vy: vector.y * BULLET_SPEED,
+    life: 2,
+    remainingDistance: owner === "player" ? TANK_SHELL_RANGE : null,
+  });
 }
 
 export function createTerminalGame() {
@@ -185,6 +197,8 @@ export function createTerminalGame() {
     player: { x: WORLD_ZONE_SIZE / 2, y: WORLD_ZONE_SIZE / 2, facing: "up", lives: 3, cooldown: 0, shotAnimation: 0, animation: 0, invulnerable: 0 },
     zones: new Map(),
     bullets: [],
+    impacts: [],
+    explosions: [],
     score: 0,
     distance: 0,
     running: false,
@@ -233,6 +247,25 @@ function moveFormation(zone, player, delta) {
       formation.direction *= -1;
     }
   }
+}
+
+function createTankImpact(game, x, y) {
+  const tileX = Math.floor(x / TILE_SIZE) * TILE_SIZE;
+  const tileY = Math.floor(y / TILE_SIZE) * TILE_SIZE;
+  const existing = game.impacts.find((impact) => impact.x === tileX && impact.y === tileY);
+  if (!existing) {
+    game.impacts.push({ x: tileX, y: tileY });
+    if (game.impacts.length > 300) game.impacts.shift();
+  }
+  game.explosions.push({ x, y, age: 0 });
+}
+
+function updateExplosions(game, delta) {
+  const duration = EXPLOSION_FRAME_DURATION * EXPLOSION_FRAME_COUNT;
+  game.explosions = game.explosions.filter((explosion) => {
+    explosion.age += delta;
+    return explosion.age < duration;
+  });
 }
 
 function incomingPlayerShot(enemy, bullets) {
@@ -383,10 +416,18 @@ function updateBullets(game, delta) {
   game.bullets = game.bullets.filter((bullet) => {
     const startX = bullet.x;
     const startY = bullet.y;
-    bullet.x += bullet.vx * delta;
-    bullet.y += bullet.vy * delta;
+    const fullStepX = bullet.vx * delta;
+    const fullStepY = bullet.vy * delta;
+    const fullStepDistance = Math.hypot(fullStepX, fullStepY);
+    const travelRatio = bullet.remainingDistance !== null && bullet.remainingDistance !== undefined && bullet.remainingDistance < fullStepDistance
+      ? bullet.remainingDistance / fullStepDistance
+      : 1;
+    bullet.x += fullStepX * travelRatio;
+    bullet.y += fullStepY * travelRatio;
+    if (bullet.remainingDistance !== null && bullet.remainingDistance !== undefined) {
+      bullet.remainingDistance -= fullStepDistance * travelRatio;
+    }
     bullet.life -= delta;
-    if (bullet.life <= 0) return false;
 
     let firstHit = null;
     const zones = getNearbyZones(game, bullet.x, bullet.y);
@@ -403,6 +444,11 @@ function updateBullets(game, delta) {
     }
     if (!firstHit) return true;
     if (firstHit.target !== player) {
+      if (bullet.owner === "player") {
+        const impactX = startX + (bullet.x - startX) * firstHit.position;
+        const impactY = startY + (bullet.y - startY) * firstHit.position;
+        createTankImpact(game, impactX, impactY);
+      }
       killEnemy(game, firstHit.target, bullet.owner === "player");
     } else if (player.invulnerable === 0) {
       player.lives -= 1;
@@ -410,6 +456,12 @@ function updateBullets(game, delta) {
       if (player.lives <= 0) { game.running = false; game.gameOver = true; }
     }
     return false;
+  });
+
+  game.bullets = game.bullets.filter((bullet) => {
+    const expired = bullet.life <= 0 || (bullet.remainingDistance !== null && bullet.remainingDistance !== undefined && bullet.remainingDistance <= 0);
+    if (expired && bullet.owner === "player") createTankImpact(game, bullet.x, bullet.y);
+    return !expired;
   });
 }
 
@@ -439,6 +491,7 @@ function collectHealthBonuses(game) {
 
 export function updateTerminalGame(game, delta, input = {}) {
   if (!game.running) return;
+  updateExplosions(game, delta);
   const player = game.player;
   player.cooldown = Math.max(0, player.cooldown - delta);
   player.shotAnimation = Math.max(0, player.shotAnimation - delta);
@@ -497,6 +550,11 @@ export function drawTerminalGame(ctx, game, assets) {
     }
   }
 
+  game.impacts.forEach((impact) => {
+    if (!isVisible(impact.x + TILE_SIZE / 2, impact.y + TILE_SIZE / 2, cameraX, cameraY, TILE_SIZE)) return;
+    ctx.drawImage(assets.tankImpact, Math.round(impact.x - cameraX), Math.round(impact.y - cameraY), TILE_SIZE, TILE_SIZE);
+  });
+
   zones.forEach((zone) => zone.decor.forEach((item) => {
     if (!isVisible(item.x + 16, item.y + 16, cameraX, cameraY, 32)) return;
     ctx.drawImage(assets[item.crushed ? "debris" : item.asset], Math.round(item.x - cameraX), Math.round(item.y - cameraY), TILE_SIZE, TILE_SIZE);
@@ -533,6 +591,12 @@ export function drawTerminalGame(ctx, game, assets) {
   game.bullets.forEach((bullet) => {
     const size = bullet.owner === "enemy" ? ENEMY_BULLET_SIZE : 14;
     ctx.drawImage(assets.bullet, Math.round(bullet.x - cameraX - size / 2), Math.round(bullet.y - cameraY - size / 2), size, size);
+  });
+
+  game.explosions.forEach((explosion) => {
+    if (!isVisible(explosion.x, explosion.y, cameraX, cameraY, 32)) return;
+    const frame = Math.min(EXPLOSION_FRAME_COUNT - 1, Math.floor(explosion.age / EXPLOSION_FRAME_DURATION));
+    drawSheetFrame(ctx, assets.tankExplosion, frame, explosion.x - cameraX, explosion.y - cameraY, 32, 2);
   });
 
   const player = game.player;
