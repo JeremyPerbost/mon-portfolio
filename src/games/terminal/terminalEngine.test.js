@@ -1,4 +1,4 @@
-import { COLORS, createTerminalGame, playerShotAssetName, updateTerminalGame } from "./terminalEngine";
+import { COLORS, createTerminalGame, planeBombSize, playerShotAssetName, updateTerminalGame } from "./terminalEngine";
 
 test("crée un monde extensible avec la palette imposée", () => {
   const game = createTerminalGame();
@@ -6,6 +6,8 @@ test("crée un monde extensible avec la palette imposée", () => {
   expect(game.player.lives).toBe(3);
   expect(game.impacts).toEqual([]);
   expect(game.explosions).toEqual([]);
+  expect(game.planes).toEqual([]);
+  expect(game.planeBombs).toEqual([]);
   expect(COLORS).toEqual({ dark: "#222323", light: "#f0f6f0" });
   const formations = [...game.zones.values()].filter((zone) => zone.formation);
   expect(formations.length).toBeGreaterThan(0);
@@ -261,4 +263,43 @@ test("utilise l'animation de tir roulé seulement pendant un déplacement", () =
   updateTerminalGame(game, 0.01, { x: 0, y: 0, shoot: true });
   expect(game.player.moving).toBe(false);
   expect(playerShotAssetName(game.player)).toBe("playerShotRight");
+});
+
+test("les avions peuvent arriver des quatre côtés à vitesse constante", () => {
+  const directions = new Set();
+  for (let raid = 0; raid < 20; raid += 1) {
+    const game = createTerminalGame();
+    game.running = true;
+    game.airRaidCount = raid;
+    game.airRaidTimer = 0;
+    updateTerminalGame(game, 0.01, { x: 0, y: 0, shoot: false });
+    const plane = game.planes[0];
+    directions.add(plane.direction);
+    expect(Math.hypot(plane.vx, plane.vy)).toBe(500);
+    const before = { x: plane.x, y: plane.y };
+    updateTerminalGame(game, 0.1, { x: 0, y: 0, shoot: false });
+    expect(Math.hypot(plane.x - before.x, plane.y - before.y)).toBeCloseTo(50, 5);
+  }
+  expect(directions).toEqual(new Set(["up", "right", "down", "left"]));
+});
+
+test("l'obus de l'avion rétrécit puis déclenche une explosion au sol", () => {
+  const game = createTerminalGame();
+  game.running = true;
+  game.airRaidTimer = 0;
+  updateTerminalGame(game, 0.01, { x: 0, y: 0, shoot: false });
+  game.planes[0].dropTimer = 0;
+  updateTerminalGame(game, 0.01, { x: 0, y: 0, shoot: false });
+  expect(game.planeBombs).toHaveLength(1);
+  const firstSize = planeBombSize(game.planeBombs[0]);
+
+  updateTerminalGame(game, 0.35, { x: 0, y: 0, shoot: false });
+  expect(planeBombSize(game.planeBombs[0])).toBeLessThan(firstSize);
+  updateTerminalGame(game, 0.6, { x: 0, y: 0, shoot: false });
+  expect(game.planeBombs).toHaveLength(0);
+  expect(game.explosions).toHaveLength(1);
+  expect(game.impacts).toHaveLength(0);
+  updateTerminalGame(game, 0.5, { x: 0, y: 0, shoot: false });
+  expect(game.explosions).toHaveLength(0);
+  expect(game.impacts).toHaveLength(1);
 });

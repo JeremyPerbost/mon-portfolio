@@ -11,6 +11,8 @@ const ENEMY_BULLET_SIZE = 7;
 const TANK_SHELL_RANGE = 320;
 const EXPLOSION_FRAME_DURATION = 0.075;
 const EXPLOSION_FRAME_COUNT = 6;
+const PLANE_SPEED = 500;
+const PLANE_BOMB_DURATION = 0.9;
 const DECOR_ASSETS = [
   "decorBarbelerHorizontal", "decorBarbelerVertical", "decorBlocAntichar",
   "decorFlaque1", "decorFlaque2", "decorFlaque3",
@@ -199,6 +201,10 @@ export function createTerminalGame() {
     bullets: [],
     impacts: [],
     explosions: [],
+    planes: [],
+    planeBombs: [],
+    airRaidTimer: 6,
+    airRaidCount: 0,
     score: 0,
     distance: 0,
     running: false,
@@ -278,6 +284,64 @@ function updateExplosions(game, delta) {
     explosion.age += delta;
     if (explosion.age < duration) return true;
     if (explosion.pendingImpact) storeTankImpact(game, explosion.pendingImpact.x, explosion.pendingImpact.y);
+    return false;
+  });
+}
+
+function nextAirRaidDelay(game) {
+  const seed = hashCoordinates(game.airRaidCount, Math.floor(game.distance), game.score + 1600);
+  return 9 + (seed % 9);
+}
+
+function spawnFighterPlane(game) {
+  const seed = hashCoordinates(game.airRaidCount, Math.round(game.player.x), Math.round(game.player.y));
+  const directionNames = ["up", "right", "down", "left"];
+  const direction = directionNames[seed % directionNames.length];
+  const vector = directionVectors[direction];
+  const horizontal = direction === "left" || direction === "right";
+  const entryDistance = horizontal ? TERMINAL_WIDTH / 2 + 120 : TERMINAL_HEIGHT / 2 + 120;
+  const lateralOffset = ((seed >>> 5) % 321) - 160;
+  const targetX = game.player.x + (horizontal ? 0 : lateralOffset);
+  const targetY = game.player.y + (horizontal ? lateralOffset : 0);
+  game.planes.push({
+    x: targetX - vector.x * entryDistance,
+    y: targetY - vector.y * entryDistance,
+    vx: vector.x * PLANE_SPEED,
+    vy: vector.y * PLANE_SPEED,
+    direction,
+    dropTimer: entryDistance / PLANE_SPEED,
+    dropped: false,
+    life: (entryDistance * 2 + 300) / PLANE_SPEED,
+  });
+  game.airRaidCount += 1;
+  game.airRaidTimer = nextAirRaidDelay(game);
+}
+
+export function planeBombSize(bomb) {
+  const progress = Math.max(0, Math.min(1, bomb.age / PLANE_BOMB_DURATION));
+  return 28 - progress * 22;
+}
+
+function updateAirRaids(game, delta) {
+  game.airRaidTimer -= delta;
+  if (game.airRaidTimer <= 0) spawnFighterPlane(game);
+
+  game.planes = game.planes.filter((plane) => {
+    plane.x += plane.vx * delta;
+    plane.y += plane.vy * delta;
+    plane.dropTimer -= delta;
+    plane.life -= delta;
+    if (!plane.dropped && plane.dropTimer <= 0) {
+      plane.dropped = true;
+      game.planeBombs.push({ x: plane.x, y: plane.y, age: 0 });
+    }
+    return plane.life > 0;
+  });
+
+  game.planeBombs = game.planeBombs.filter((bomb) => {
+    bomb.age += delta;
+    if (bomb.age < PLANE_BOMB_DURATION) return true;
+    createTankExplosion(game, bomb.x, bomb.y, true);
     return false;
   });
 }
@@ -504,6 +568,7 @@ function collectHealthBonuses(game) {
 export function updateTerminalGame(game, delta, input = {}) {
   if (!game.running) return;
   updateExplosions(game, delta);
+  updateAirRaids(game, delta);
   const player = game.player;
   player.cooldown = Math.max(0, player.cooldown - delta);
   player.shotAnimation = Math.max(0, player.shotAnimation - delta);
@@ -631,6 +696,22 @@ export function drawTerminalGame(ctx, game, assets) {
       drawSheetFrame(ctx, assets[name], frame, screenX, screenY, 44, 2);
     }
   }
+
+  game.planeBombs.forEach((bomb) => {
+    if (!isVisible(bomb.x, bomb.y, cameraX, cameraY, 40)) return;
+    const size = planeBombSize(bomb);
+    ctx.drawImage(assets.fighterPlaneShell, Math.round(bomb.x - cameraX - size / 2), Math.round(bomb.y - cameraY - size / 2), size, size);
+  });
+
+  game.planes.forEach((plane) => {
+    if (!isVisible(plane.x, plane.y, cameraX, cameraY, 100)) return;
+    const angles = { up: 0, right: Math.PI / 2, down: Math.PI, left: -Math.PI / 2 };
+    ctx.save();
+    ctx.translate(Math.round(plane.x - cameraX), Math.round(plane.y - cameraY));
+    ctx.rotate(angles[plane.direction]);
+    ctx.drawImage(assets.fighterPlane, -16, -32, 32, 64);
+    ctx.restore();
+  });
 
   if (!game.running) {
     ctx.fillStyle = COLORS.dark;
