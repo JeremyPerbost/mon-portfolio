@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { createTerminalGame, drawTerminalGame, TERMINAL_HEIGHT, TERMINAL_WIDTH, updateTerminalGame } from "./terminalEngine";
+import { createTerminalGame, drawTerminalGame, INITIAL_PLAYER_LIVES, TERMINAL_HEIGHT, TERMINAL_WIDTH, updateTerminalGame } from "./terminalEngine";
 import { loadTerminalAssets } from "./terminalAssets";
 import "./TerminalGame.css";
 
@@ -19,7 +19,7 @@ export default function TerminalGame() {
   const shootRef = useRef(false);
   const [ready, setReady] = useState(false);
   const [running, setRunning] = useState(false);
-  const [hud, setHud] = useState({ score: 0, lives: 3, distance: 0 });
+  const [hud, setHud] = useState({ score: 0, lives: INITIAL_PLAYER_LIVES, distance: 0 });
 
   const start = () => {
     if (!assetsRef.current) return;
@@ -28,7 +28,7 @@ export default function TerminalGame() {
     gameRef.current = next;
     keysRef.current = [];
     shootRef.current = false;
-    setHud({ score: 0, lives: 3, distance: 0 });
+    setHud({ score: 0, lives: INITIAL_PLAYER_LIVES, distance: 0 });
     setRunning(true);
     canvasRef.current?.focus();
   };
@@ -69,7 +69,7 @@ export default function TerminalGame() {
     const ctx = canvas.getContext("2d");
     let frame;
     let previous = performance.now();
-    let previousHud = "0,3,0";
+    let previousHud = `0,${INITIAL_PLAYER_LIVES},0`;
 
     const loop = (now) => {
       const delta = Math.min((now - previous) / 1000, 0.035);

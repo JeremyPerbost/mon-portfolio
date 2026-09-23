@@ -1,9 +1,9 @@
-import { COLORS, createTerminalGame, planeBombSize, playerShotAssetName, updateTerminalGame } from "./terminalEngine";
+import { COLORS, createTerminalGame, INITIAL_PLAYER_LIVES, planeBombSize, playerShotAssetName, updateTerminalGame } from "./terminalEngine";
 
 test("crée un monde extensible avec la palette imposée", () => {
   const game = createTerminalGame();
   expect(game.zones.size).toBe(9);
-  expect(game.player.lives).toBe(3);
+  expect(game.player.lives).toBe(INITIAL_PLAYER_LIVES);
   expect(game.impacts).toEqual([]);
   expect(game.explosions).toEqual([]);
   expect(game.planes).toEqual([]);
@@ -12,6 +12,9 @@ test("crée un monde extensible avec la palette imposée", () => {
   const formations = [...game.zones.values()].filter((zone) => zone.formation);
   expect(formations.length).toBeGreaterThan(0);
   expect(formations.every((zone) => zone.enemies.length >= 16 && zone.enemies.length <= 32)).toBe(true);
+  const zonesWithEnemies = [...game.zones.values()].filter((zone) => zone.enemies.length > 0);
+  expect(zonesWithEnemies).toHaveLength(4);
+  expect([...game.zones.values()].filter((zone) => zone.healthBonuses.length > 0)).toHaveLength(4);
   expect([...game.zones.values()].every((zone) => zone.decor.length >= 30)).toBe(true);
   expect([...game.zones.values()].flatMap((zone) => zone.decor).every((item) => item.x % 32 === 0 && item.y % 32 === 0)).toBe(true);
   expect(game.zones.get("0,0").healthBonuses.length).toBe(1);
@@ -100,7 +103,7 @@ test("ajoute une vie et retire le bonus de santé ramassé", () => {
   game.running = true;
   updateTerminalGame(game, 0.01, { x: 0, y: 0, shoot: false });
 
-  expect(game.player.lives).toBe(4);
+  expect(game.player.lives).toBe(INITIAL_PLAYER_LIVES + 1);
   expect(bonus.collected).toBe(true);
 });
 

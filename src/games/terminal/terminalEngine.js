@@ -2,6 +2,7 @@ export const TERMINAL_WIDTH = 960;
 export const TERMINAL_HEIGHT = 540;
 export const WORLD_ZONE_SIZE = 960;
 export const COLORS = { dark: "#222323", light: "#f0f6f0" };
+export const INITIAL_PLAYER_LIVES = 6;
 
 const PLAYER_SPEED = 175;
 const BULLET_SPEED = 430;
@@ -85,7 +86,7 @@ function createDecor(zoneX, zoneY, enemies) {
 }
 
 function createHealthBonuses(zoneX, zoneY, seed, enemies, decor) {
-  if (!(zoneX === 0 && zoneY === 0) && seed % 4 !== 0) return [];
+  if (!(zoneX === 0 && zoneY === 0) && seed % 2 !== 0) return [];
   for (let attempt = 0; attempt < 60; attempt += 1) {
     const positionSeed = hashCoordinates(zoneX + attempt, zoneY - attempt, seed + 1200);
     const tileX = 2 + (positionSeed % 26);
@@ -104,7 +105,9 @@ function createHealthBonuses(zoneX, zoneY, seed, enemies, decor) {
 
 function createZone(zoneX, zoneY) {
   const seed = hashCoordinates(zoneX, zoneY, 17);
-  const hasFormation = !(zoneX === 0 && zoneY === 0) && seed % 3 === 0;
+  const isStartingZone = zoneX === 0 && zoneY === 0;
+  const hasEnemies = isStartingZone || seed % 4 === 3;
+  const hasFormation = !isStartingZone && hasEnemies && seed % 3 === 0;
   let enemies;
   let formation = null;
 
@@ -137,14 +140,16 @@ function createZone(zoneX, zoneY) {
       columns: size.columns,
       rows: size.rows,
     };
-  } else {
+  } else if (hasEnemies) {
     const positions = [
       { x: 230 + (seed % 90), y: 235 + ((seed >>> 3) % 110) },
       { x: 690 - ((seed >>> 6) % 90), y: 300 + ((seed >>> 9) % 160) },
       { x: 360 + ((seed >>> 12) % 220), y: 720 - ((seed >>> 15) % 100) },
     ];
     enemies = positions.map((position, index) => createEnemy(zoneX, zoneY, index, position.x, position.y));
-    if (zoneX === 0 && zoneY === 0) enemies[0].alive = false;
+    if (isStartingZone) enemies[0].alive = false;
+  } else {
+    enemies = [];
   }
 
   const decor = createDecor(zoneX, zoneY, enemies);
@@ -196,7 +201,7 @@ function createBullet(game, owner, x, y, facing, ownerId = null) {
 
 export function createTerminalGame() {
   const game = {
-    player: { x: WORLD_ZONE_SIZE / 2, y: WORLD_ZONE_SIZE / 2, facing: "up", lives: 3, cooldown: 0, shotAnimation: 0, animation: 0, invulnerable: 0, moving: false },
+    player: { x: WORLD_ZONE_SIZE / 2, y: WORLD_ZONE_SIZE / 2, facing: "up", lives: INITIAL_PLAYER_LIVES, cooldown: 0, shotAnimation: 0, animation: 0, invulnerable: 0, moving: false },
     zones: new Map(),
     bullets: [],
     impacts: [],
