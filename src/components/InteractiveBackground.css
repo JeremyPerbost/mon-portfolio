@@ -101,13 +101,13 @@ body[data-theme="contact"] .ambient-art--contact { opacity: 0.48; }
   height: 100%;
   z-index: 1;
   opacity: 0;
-  filter: saturate(0.82) contrast(1.06);
+  filter: saturate(0.96) contrast(1.18) brightness(1.05);
   transition: opacity 1.1s ease;
   mask-image: linear-gradient(to bottom, transparent 0%, #000 9%, #000 91%, transparent 100%);
 }
 
 .section-cube-background--ready {
-  opacity: 0.72;
+  opacity: 0.88;
 }
 
 .section-cube-background--error {
@@ -180,7 +180,7 @@ body[data-theme="terminal"] .section-cube-background {
 @media (hover: none), (pointer: coarse) {
   .ambient-pointer { display: none; }
   .ambient-field > div { animation-duration: 35s; }
-  .section-cube-background--ready { opacity: 0.48; }
+  .section-cube-background--ready { opacity: 0.62; }
 }
 
 @media (prefers-reduced-motion: reduce) {

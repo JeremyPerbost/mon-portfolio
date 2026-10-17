@@ -5,7 +5,7 @@ import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.j
 
 const CUBE_URL = "/ressources/backgrounds/cube-web.glb";
 const SECTION_X = [1.45, -1.45, 1.5, -1.5, 1.4, -1.4];
-const SECTION_ROTATIONS = [
+const FACE_ROTATIONS = [
   [0, 0, 0],
   [0, -Math.PI / 2, 0],
   [0, Math.PI, 0],
@@ -13,6 +13,8 @@ const SECTION_ROTATIONS = [
   [Math.PI / 2, 0, 0],
   [-Math.PI / 2, 0, 0],
 ];
+const SECTION_FACE_INDEXES = [4, 1, 2, 3, 0, 5];
+const SECTION_ROLLS = [0, Math.PI / 2, Math.PI / 2, Math.PI / 2, Math.PI / 2, Math.PI / 2];
 
 const disposeMaterial = (material) => {
   Object.values(material).forEach((value) => {
@@ -37,9 +39,16 @@ export default function SectionCubeBackground() {
     const clock = new THREE.Clock();
     const pointer = new THREE.Vector2();
     const targetQuaternion = new THREE.Quaternion();
-    const sectionQuaternions = SECTION_ROTATIONS.map((rotation) => (
-      new THREE.Quaternion().setFromEuler(new THREE.Euler(...rotation))
-    ));
+    const sectionQuaternions = SECTION_FACE_INDEXES.map((faceIndex, sectionIndex) => {
+      const face = new THREE.Quaternion().setFromEuler(
+        new THREE.Euler(...FACE_ROTATIONS[faceIndex])
+      );
+      const roll = new THREE.Quaternion().setFromAxisAngle(
+        new THREE.Vector3(0, 0, 1),
+        SECTION_ROLLS[sectionIndex]
+      );
+      return roll.multiply(face);
+    });
     let renderer;
     let cube;
     let frame = 0;
@@ -133,11 +142,11 @@ export default function SectionCubeBackground() {
       const delta = Math.min(clock.getDelta(), 0.05);
       scrollCurrent = THREE.MathUtils.damp(scrollCurrent, scrollTarget, 4.5, delta);
       const faceProgress = Math.min(
-        SECTION_ROTATIONS.length - 1,
-        scrollCurrent * SECTION_ROTATIONS.length
+        sectionQuaternions.length - 1,
+        scrollCurrent * sectionQuaternions.length
       );
       const before = Math.floor(faceProgress);
-      const after = Math.min(SECTION_ROTATIONS.length - 1, before + 1);
+      const after = Math.min(sectionQuaternions.length - 1, before + 1);
       const blend = THREE.MathUtils.smoothstep(faceProgress - before, 0, 1);
       const horizontal = THREE.MathUtils.lerp(SECTION_X[before], SECTION_X[after], blend);
       const mobile = window.innerWidth < 760;
