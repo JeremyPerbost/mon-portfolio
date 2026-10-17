@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import SectionCubeBackground from "./SectionCubeBackground";
 import "./InteractiveBackground.css";
 
 const artworks = [
@@ -52,6 +53,7 @@ export default function InteractiveBackground() {
           style={{ backgroundImage: `url("${artwork.src}")` }}
         />
       ))}
+      <SectionCubeBackground />
       <div className="ambient-field ambient-field--first"><div /></div>
       <div className="ambient-field ambient-field--second"><div /></div>
       <div className="ambient-grid" />
