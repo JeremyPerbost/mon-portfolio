@@ -45,19 +45,21 @@ export default function InteractiveBackground() {
   }, []);
 
   return (
-    <div className="ambient-background" ref={backgroundRef} aria-hidden="true">
-      {artworks.map((artwork) => (
-        <div
-          className={`ambient-art ambient-art--${artwork.theme}`}
-          key={artwork.theme}
-          style={{ backgroundImage: `url("${artwork.src}")` }}
-        />
-      ))}
+    <>
+      <div className="ambient-background" ref={backgroundRef} aria-hidden="true">
+        {artworks.map((artwork) => (
+          <div
+            className={`ambient-art ambient-art--${artwork.theme}`}
+            key={artwork.theme}
+            style={{ backgroundImage: `url("${artwork.src}")` }}
+          />
+        ))}
+        <div className="ambient-field ambient-field--first"><div /></div>
+        <div className="ambient-field ambient-field--second"><div /></div>
+        <div className="ambient-grid" />
+        <div className="ambient-pointer" />
+      </div>
       <SectionCubeBackground />
-      <div className="ambient-field ambient-field--first"><div /></div>
-      <div className="ambient-field ambient-field--second"><div /></div>
-      <div className="ambient-grid" />
-      <div className="ambient-pointer" />
-    </div>
+    </>
   );
 }

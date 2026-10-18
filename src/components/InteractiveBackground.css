@@ -95,14 +95,15 @@ body[data-theme="contact"] .ambient-art--contact { opacity: 0.48; }
 }
 
 .section-cube-background {
-  position: absolute;
+  position: fixed;
   inset: 0;
   width: 100%;
   height: 100%;
-  z-index: 1;
+  z-index: 0;
+  pointer-events: none;
   opacity: 0;
   filter: saturate(0.96) contrast(1.18) brightness(1.05);
-  transition: opacity 1.1s ease;
+  transition: opacity 0.35s ease, filter 0.35s ease;
   mask-image: linear-gradient(to bottom, transparent 0%, #000 9%, #000 91%, transparent 100%);
 }
 
@@ -112,6 +113,16 @@ body[data-theme="contact"] .ambient-art--contact { opacity: 0.48; }
 
 .section-cube-background--error {
   display: none;
+}
+
+.section-cube-background--foreground {
+  z-index: 1100;
+  opacity: 1;
+  filter: saturate(1.04) contrast(1.24) brightness(1.08) drop-shadow(0 28px 46px rgba(0, 0, 0, 0.48));
+}
+
+.section-cube-background--ready.section-cube-background--foreground {
+  opacity: 1;
 }
 
 body[data-theme="terminal"] .section-cube-background {

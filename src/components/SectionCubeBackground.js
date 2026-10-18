@@ -150,6 +150,10 @@ export default function SectionCubeBackground() {
       const blend = THREE.MathUtils.smoothstep(faceProgress - before, 0, 1);
       const horizontal = THREE.MathUtils.lerp(SECTION_X[before], SECTION_X[after], blend);
       const mobile = window.innerWidth < 760;
+      const distanceFromFace = Math.abs(faceProgress - Math.round(faceProgress));
+      const transitioning = distanceFromFace > 0.035;
+
+      canvas.classList.toggle("section-cube-background--foreground", transitioning);
 
       targetQuaternion.copy(sectionQuaternions[before]).slerp(sectionQuaternions[after], blend);
       cubeAnchor.quaternion.slerp(
@@ -158,7 +162,7 @@ export default function SectionCubeBackground() {
       );
       cubeAnchor.position.x = THREE.MathUtils.damp(
         cubeAnchor.position.x,
-        horizontal * (mobile ? 0.72 : 1) + pointer.x * 0.16,
+        (transitioning ? 0 : horizontal * (mobile ? 0.72 : 1)) + pointer.x * 0.16,
         4,
         delta
       );
@@ -168,7 +172,7 @@ export default function SectionCubeBackground() {
         4,
         delta
       );
-      const targetScale = mobile ? 0.76 : 1;
+      const targetScale = (mobile ? 0.76 : 1) * (transitioning ? 1.14 : 1);
       const smoothedScale = THREE.MathUtils.damp(cubeAnchor.scale.x, targetScale, 4, delta);
       cubeAnchor.scale.setScalar(smoothedScale);
 
