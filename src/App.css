@@ -1061,9 +1061,10 @@ body .section.section-projects {
 
 .about {
   display: grid;
-  grid-template-columns: minmax(240px, 320px) 1fr;
+  grid-template-columns: minmax(220px, 300px) minmax(280px, 1fr) minmax(150px, 230px);
   gap: clamp(20px, 4vw, 36px);
   align-items: center;
+  max-width: 1180px;
 }
 
 .about-media img {
@@ -1393,9 +1394,16 @@ body .section.section-terminal::after {
 
 @media (max-width: 900px) {
   .about {
-    grid-template-columns: 1fr;
-    text-align: center;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "media shield"
+      "text text";
+    gap: 14px 20px;
   }
+
+  .about-media { grid-area: media; max-width: 230px; }
+  .about-text { grid-area: text; }
+  .about-shield { grid-area: shield; }
 
   .about-text {
     text-align: left;

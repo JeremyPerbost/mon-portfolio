@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import ProjectGallery from "../components/ProjectGallery";
 import ExperienceGallery from "../components/ExperienceGallery";
+import AboutShield from "../components/AboutShield";
 import TerminalGame from "../games/terminal/TerminalGame";
 import emailjs from "@emailjs/browser";
 import { motion } from "framer-motion";
@@ -401,6 +402,7 @@ function Home() {
               <img src="/ressources/cytech-logo.png" alt="CY Tech" loading="lazy" />
             </div>
           </div>
+          <AboutShield />
         </div>
       </motion.section>
 

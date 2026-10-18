@@ -55,6 +55,9 @@ export default function SectionCubeBackground() {
     let disposed = false;
     let scrollTarget = 0;
     let scrollCurrent = 0;
+    let scrollStopTimer = 0;
+    let transitioning = false;
+    let sectionOffsets = [];
 
     try {
       renderer = new THREE.WebGLRenderer({
@@ -84,9 +87,37 @@ export default function SectionCubeBackground() {
 
     camera.position.set(0, 0, 8.2);
 
-    const updateScroll = () => {
-      const maximum = Math.max(1, scroller.scrollHeight - scroller.clientHeight);
-      scrollTarget = THREE.MathUtils.clamp(scroller.scrollTop / maximum, 0, 1);
+    const measureSections = () => {
+      sectionOffsets = Array.from(document.querySelectorAll("[data-theme-section]"))
+        .slice(0, sectionQuaternions.length)
+        .map((section) => section.offsetTop);
+    };
+
+    const getSectionProgress = () => {
+      if (sectionOffsets.length < 2) return 0;
+      const position = scroller.scrollTop;
+
+      for (let index = 0; index < sectionOffsets.length - 1; index += 1) {
+        const start = sectionOffsets[index];
+        const end = sectionOffsets[index + 1];
+        if (position <= end) {
+          return index + THREE.MathUtils.clamp((position - start) / Math.max(1, end - start), 0, 1);
+        }
+      }
+
+      return sectionOffsets.length - 1;
+    };
+
+    const updateScroll = (event) => {
+      scrollTarget = getSectionProgress();
+      if (!event) return;
+
+      transitioning = true;
+      window.clearTimeout(scrollStopTimer);
+      scrollStopTimer = window.setTimeout(() => {
+        transitioning = false;
+        scrollTarget = Math.round(getSectionProgress());
+      }, 140);
     };
 
     const updatePointer = (event) => {
@@ -107,6 +138,8 @@ export default function SectionCubeBackground() {
       renderer.setSize(width, height, false);
       camera.aspect = width / height;
       camera.updateProjectionMatrix();
+      measureSections();
+      scrollTarget = getSectionProgress();
     };
 
     const loader = new GLTFLoader();
@@ -141,18 +174,12 @@ export default function SectionCubeBackground() {
     const render = () => {
       const delta = Math.min(clock.getDelta(), 0.05);
       scrollCurrent = THREE.MathUtils.damp(scrollCurrent, scrollTarget, 4.5, delta);
-      const faceProgress = Math.min(
-        sectionQuaternions.length - 1,
-        scrollCurrent * sectionQuaternions.length
-      );
+      const faceProgress = Math.min(sectionQuaternions.length - 1, scrollCurrent);
       const before = Math.floor(faceProgress);
       const after = Math.min(sectionQuaternions.length - 1, before + 1);
       const blend = THREE.MathUtils.smoothstep(faceProgress - before, 0, 1);
       const horizontal = THREE.MathUtils.lerp(SECTION_X[before], SECTION_X[after], blend);
       const mobile = window.innerWidth < 760;
-      const distanceFromFace = Math.abs(faceProgress - Math.round(faceProgress));
-      const transitioning = distanceFromFace > 0.035;
-
       canvas.classList.toggle("section-cube-background--foreground", transitioning);
 
       targetQuaternion.copy(sectionQuaternions[before]).slerp(sectionQuaternions[after], blend);
@@ -197,6 +224,7 @@ export default function SectionCubeBackground() {
     return () => {
       disposed = true;
       window.cancelAnimationFrame(frame);
+      window.clearTimeout(scrollStopTimer);
       resizeObserver.disconnect();
       scroller.removeEventListener("scroll", updateScroll);
       window.removeEventListener("pointermove", updatePointer);
