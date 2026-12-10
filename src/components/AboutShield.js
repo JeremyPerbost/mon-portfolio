@@ -3,7 +3,7 @@ import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import "./AboutShield.css";
 
-const SHIELD_URL = "/ressources/models/bouclier.glb";
+const SHIELD_URL = "/ressources/models/bouclier.glb?v=2";
 
 const disposeMaterial = (material) => {
   Object.values(material).forEach((value) => {
@@ -72,14 +72,10 @@ export default function AboutShield() {
         const center = bounds.getCenter(new THREE.Vector3());
         const scale = 2.8 / Math.max(size.x, size.y, size.z);
 
-        shield.position.sub(center);
         shield.scale.setScalar(scale);
-        // Blender exported the shield in the XZ plane. Face it toward the camera,
-        // then rotate it 180 degrees in screen space so its top points upward.
+        // Blender's glTF export maps its XY face to the XZ plane.
         shield.quaternion.setFromAxisAngle(new THREE.Vector3(1, 0, 0), Math.PI / 2);
-        shield.quaternion.premultiply(
-          new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), Math.PI)
-        );
+        shield.position.copy(center).applyQuaternion(shield.quaternion).multiplyScalar(-scale);
         shield.traverse((child) => {
           if (!child.isMesh) return;
           child.castShadow = false;
