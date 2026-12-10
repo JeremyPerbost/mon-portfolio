@@ -263,6 +263,12 @@ body[data-active-section="competences"] .skill-group:nth-child(3) { animation-de
 .experience-artifact { min-width: 0; height: min(390px, 54vh); padding: 18px; border-left: 1px solid var(--line); background: radial-gradient(circle, rgba(37, 91, 94, .18), transparent 70%); }
 .experience-artifact .project-artifact { min-height: 0; }
 .experience-artifact .project-artifact__canvas { min-height: 0; }
+@media (max-height: 800px) and (min-width: 761px) {
+  .experience-summary, .experience-details { padding: 24px; }
+  .experience-summary h3 { font-size: clamp(2rem, 3.1vw, 3.3rem); }
+  .experience-summary img { max-height: 52px; margin-top: 24px; }
+  .experience-artifact { height: min(220px, 32vh); padding: 8px; }
+}
 .experience-more, .project-details { color: #aebfc2; font-size: .81rem; line-height: 1.6; }
 .experience-more summary, .project-details summary { width: fit-content; padding: 8px 0; color: var(--cyan); font: 500 .66rem var(--mono); letter-spacing: .06em; cursor: pointer; list-style: none; }
 .experience-more summary::after, .project-details summary::after { content: " +"; color: var(--copper); }
