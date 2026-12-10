@@ -12,6 +12,8 @@
 }
 
 html { scroll-behavior: smooth; }
+.content { scroll-snap-type: y proximity; -webkit-scroll-snap-type: y proximity; scroll-behavior: smooth; }
+.section { scroll-snap-stop: normal; }
 body {
   background: var(--ink);
   color: var(--paper);
@@ -198,6 +200,23 @@ body .section.section-terminal .section-heading > span { color: var(--copper); }
 .hero-intro { animation: art-rise .85s both .28s; }
 .hero-scroll { animation: art-rise .85s both .42s; }
 .hero-object { animation: art-fade .9s both .2s; }
+.activity-dock { display: flex; flex-wrap: wrap; gap: 8px; margin-top: clamp(20px, 3vh, 30px); }
+.activity-dock .spotify-widget, .activity-dock .steam-widget {
+  position: relative; inset: auto; z-index: auto; width: min(230px, 100%); min-height: 57px;
+  max-width: 100%; padding: 8px 10px; gap: 9px; border-radius: 2px;
+  background: rgba(15, 34, 41, .72); border: 1px solid var(--line); box-shadow: none;
+  transition: transform .3s ease, border-color .3s ease, background .3s ease;
+}
+.activity-dock .spotify-widget:hover, .activity-dock .steam-widget:hover { transform: translateY(-3px); border-color: var(--cyan); background: #102b32; }
+.activity-dock .spotify-widget img, .activity-dock .steam-widget img { width: 38px; height: 38px; border-radius: 2px; object-fit: cover; }
+.activity-dock .spotify-widget__label, .activity-dock .steam-widget__label { color: var(--cyan); font: 500 .54rem var(--mono); letter-spacing: .08em; }
+.activity-dock .steam-widget__label { color: var(--copper); }
+.activity-dock .spotify-widget__text strong, .activity-dock .steam-widget__text strong { color: var(--paper); font-size: .73rem; font-weight: 500; }
+.activity-dock .spotify-widget__artist { font-size: .65rem; }
+.activity-icon { display: grid; place-items: center; flex: 0 0 38px; height: 38px; border: 1px solid var(--line); color: var(--cyan); font: 1.3rem var(--display); }
+.steam-widget .activity-icon { color: var(--copper); }
+.activity-dock .spotify-widget__bars { height: 14px; }
+.activity-dock .steam-widget__status { width: 5px; height: 5px; }
 
 /* Profile, capabilities, and evidence are set on a shared grid. */
 .about { grid-template-columns: minmax(240px, .75fr) minmax(0, 1.25fr); gap: clamp(42px, 8vw, 130px); max-width: 1120px; }
@@ -239,12 +258,25 @@ body[data-active-section="competences"] .skill-group:nth-child(3) { animation-de
 .experience-kicker, .experience-label, .projects-eyebrow, .project-category { color: var(--copper); font-family: var(--mono); letter-spacing: .14em; }
 .experience-summary h3, .project-feature h3 { font-family: var(--display); font-weight: 600; letter-spacing: -.06em; }
 .experience-details, .project-feature__copy { background: rgba(8, 17, 25, .48); }
+.experience-details--visual { display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, .75fr); align-items: center; gap: clamp(20px, 3vw, 48px); }
+.experience-details__copy { display: grid; gap: 30px; min-width: 0; }
+.experience-artifact { min-width: 0; height: min(390px, 54vh); padding: 18px; border-left: 1px solid var(--line); background: radial-gradient(circle, rgba(37, 91, 94, .18), transparent 70%); }
+.experience-artifact .project-artifact { min-height: 0; }
+.experience-artifact .project-artifact__canvas { min-height: 0; }
+.experience-more, .project-details { color: #aebfc2; font-size: .81rem; line-height: 1.6; }
+.experience-more summary, .project-details summary { width: fit-content; padding: 8px 0; color: var(--cyan); font: 500 .66rem var(--mono); letter-spacing: .06em; cursor: pointer; list-style: none; }
+.experience-more summary::after, .project-details summary::after { content: " +"; color: var(--copper); }
+.experience-more[open] summary::after, .project-details[open] summary::after { content: " −"; }
+.experience-more summary::-webkit-details-marker, .project-details summary::-webkit-details-marker { display: none; }
+.experience-more p, .project-details p { max-width: 56ch; margin: 8px 0 14px; }
+.experience-more a { color: var(--copper); }
 body[data-active-section="experiences"] .experience-slide:not([inert]) .experience-summary,
 body[data-active-section="projets"] .project-slide:not([inert]) .project-feature__copy { animation: art-rise .75s both; }
 .experience-tools li, .project-stack li { border-radius: 2px; border: 1px solid var(--line); background: rgba(116, 212, 201, .035); color: #adc3c3; font-family: var(--mono); }
 .experience-arrows button, .project-arrows button { border-radius: 2px; border-color: var(--line); background: #10242c; color: var(--paper); }
 .experience-arrows button:hover:not(:disabled), .project-arrows button:hover:not(:disabled) { background: var(--cyan); color: var(--ink); }
 .project-visual { padding: 20px; background: #102731; border-color: var(--line); }
+body[data-active-section="projets"] .project-slide:not([inert]) .project-visual { animation: art-rise .7s both .08s; }
 .project-type-art { color: var(--cyan); }
 .project-feature__copy { padding: clamp(20px, 2.4vw, 36px); }
 .project-category { margin-bottom: 10px; }
@@ -327,6 +359,10 @@ body[data-active-section="projets"] .project-slide:not([inert]) .project-feature
   .hero-scroll { margin-top: 32px; }
   .hero-object { width: min(100%, 440px); min-height: 430px; align-self: center; box-shadow: 12px 12px 0 rgba(5,10,15,.4); }
   .hero-object .about-shield { width: 220px; }
+  .activity-dock { margin-top: 24px; }
+  .activity-dock .spotify-widget, .activity-dock .steam-widget { flex: 1 1 145px; width: auto; min-width: 0; }
+  .experience-details--visual { display: block; }
+  .experience-artifact { display: none; }
   .about { display: grid; grid-template-columns: 1fr; gap: 38px; max-width: 560px; }
   .about-media { width: min(100%, 340px); max-width: none; box-sizing: border-box; }
   .about-media img { max-height: 390px; }
@@ -357,11 +393,13 @@ body[data-active-section="projets"] .project-slide:not([inert]) .project-feature
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .content { scroll-behavior: auto; }
   .action-link { transition: none; }
   .hero-eyebrow, .hero-title, .hero-intro, .hero-scroll, .hero-object,
   .hero-object::before, .skill-group,
   body[data-active-section="competences"] .skill-group,
   body[data-active-section="experiences"] .experience-slide:not([inert]) .experience-summary,
-  body[data-active-section="projets"] .project-slide:not([inert]) .project-feature__copy { animation: none; }
+  body[data-active-section="projets"] .project-slide:not([inert]) .project-feature__copy,
+  body[data-active-section="projets"] .project-slide:not([inert]) .project-visual { animation: none; }
   .hero-object { transform: none; transition: none; }
 }

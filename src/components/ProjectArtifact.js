@@ -4,7 +4,7 @@ import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 
 const MODEL_URL = "/ressources/models/signal-core.glb?v=1";
 
-export default function ProjectArtifact() {
+export default function ProjectArtifact({ label = "RÉSEAU / SYSTÈME DISTRIBUÉ", caption = "NODES · EDGES · CONSENSUS", description = "Noyau de réseau 3D animé" }) {
   const canvasRef = useRef(null);
 
   useEffect(() => {
@@ -105,10 +105,10 @@ export default function ProjectArtifact() {
   }, []);
 
   return (
-    <div className="project-artifact" role="img" aria-label="Noyau de réseau 3D animé">
-      <span className="project-artifact__label">RÉSEAU / SYSTÈME DISTRIBUÉ</span>
+    <div className="project-artifact" role="img" aria-label={description}>
+      <span className="project-artifact__label">{label}</span>
       <canvas className="project-artifact__canvas" ref={canvasRef} aria-hidden="true" />
-      <span className="project-artifact__caption">NODES · EDGES · CONSENSUS</span>
+      <span className="project-artifact__caption">{caption}</span>
     </div>
   );
 }

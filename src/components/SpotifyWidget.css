@@ -29,8 +29,6 @@
 .spotify-widget__bars i:nth-child(3) { animation-delay: -0.3s; }
 .spotify-widget:focus-visible { outline: 3px solid #79e4a0; outline-offset: 3px; }
 @keyframes spotify-meter { from { transform: scaleY(0.3); } to { transform: scaleY(1); } }
-/* Reserve space only when a real track is shown, including on mobile. */
-.app-shell:has(.spotify-widget) .content .section { padding-bottom: 116px; }
 @media (max-width: 900px) {
   .spotify-widget { left: 16px; bottom: 12px; }
 }

@@ -56,10 +56,10 @@ export default function ProjectGallery({ projects }) {
                 <p className="project-category">{project.category || "Développement logiciel"}</p>
                 <h3>{project.title}</h3>
                 <p className="project-tagline">{project.tagline}</p>
-                <p className="project-description">{project.description}</p>
                 <ul className="project-stack" aria-label="Technologies utilisées">
-                  {project.stack.map((tech) => <li key={tech}>{tech}</li>)}
+                  {project.stack.slice(0, 3).map((tech) => <li key={tech}>{tech}</li>)}
                 </ul>
+                <details className="project-details"><summary>En savoir plus</summary><p>{project.description}</p></details>
                 <a className="project-link" href={project.href} target="_blank" rel="noopener noreferrer">
                   {project.href.includes("play.google.com") ? "Découvrir sur Google Play" : "Explorer sur GitHub"}
                   <span aria-hidden="true">↗</span>

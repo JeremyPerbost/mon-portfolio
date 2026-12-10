@@ -1,6 +1,8 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import ProjectGallery from './ProjectGallery';
 
+jest.mock('./ProjectArtifact', () => () => <div data-testid="project-artifact" />);
+
 const projects = [
   { title: 'Pebble Beach', href: 'https://github.com/example/golf', tagline: 'Mega Drive', description: 'Reconstruction du jeu.', stack: ['68000'] },
   { title: 'Memory', href: 'https://play.google.com/store/apps/details?id=memory', tagline: 'Android', description: 'Jeu de mémoire.', stack: ['Godot'] },
@@ -31,7 +33,7 @@ test('navigates projects without wrapping past either end', () => {
 
 test('supports keyboard navigation and keeps inactive links out of the tab sequence', () => {
   const track = setup();
-  const slides = screen.getAllByRole('group');
+  const slides = document.querySelectorAll('.project-slide');
   expect(slides[1]).toHaveAttribute('inert');
   fireEvent.keyDown(track, { key: 'End' });
   expect(slides[0]).toHaveAttribute('inert');

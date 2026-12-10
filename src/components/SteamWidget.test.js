@@ -17,9 +17,9 @@ test("shows the current Steam game", async () => {
   expect(screen.getByRole("link", { name: /Counter-Strike 2/ })).toHaveAttribute("href", "https://store.steampowered.com/app/730");
 });
 
-test("stays hidden when no game is running", async () => {
+test("shows an idle state when no game is running", async () => {
   global.fetch = jest.fn().mockResolvedValue({ ok: true, json: async () => ({ isPlaying: false }) });
   let view;
   await act(async () => { view = render(<SteamWidget endpoint="https://example.test/steam" />); });
-  expect(view.container).toBeEmptyDOMElement();
+  expect(view.getByText("Pas de jeu en cours")).toBeInTheDocument();
 });

@@ -1,8 +1,11 @@
 import { useEffect, useState } from "react";
 import "./SpotifyWidget.css";
 
-export default function SpotifyWidget({ endpoint = process.env.REACT_APP_SPOTIFY_ENDPOINT }) {
+const DEFAULT_ENDPOINT = "https://jeremy-spotify-now-playing.jeremy1perbost.workers.dev/now-playing";
+
+export default function SpotifyWidget({ endpoint = process.env.REACT_APP_SPOTIFY_ENDPOINT || DEFAULT_ENDPOINT }) {
   const [track, setTrack] = useState(null);
+  const [status, setStatus] = useState("loading");
 
   useEffect(() => {
     if (!endpoint) return undefined;
@@ -22,9 +25,13 @@ export default function SpotifyWidget({ endpoint = process.env.REACT_APP_SPOTIFY
         if (!response.ok) throw new Error("Spotify unavailable");
         const data = await response.json();
         nextDelay = data.isPlaying ? 15000 : 10000;
-        if (!disposed && controller === activeController) setTrack(data.isPlaying && data.title && /^https:\/\/open\.spotify\.com\//.test(data.url) ? data : null);
+        if (!disposed && controller === activeController) {
+          const current = data.isPlaying && data.title && /^https:\/\/open\.spotify\.com\//.test(data.url) ? data : null;
+          setTrack(current);
+          setStatus(current ? "playing" : "idle");
+        }
       } catch {
-        if (!disposed && controller === activeController) setTrack(null);
+        if (!disposed && controller === activeController) { setTrack(null); setStatus("unavailable"); }
       } finally {
         clearTimeout(timeout);
         if (!disposed && controller === activeController && !document.hidden) timer = setTimeout(update, nextDelay);
@@ -47,16 +54,17 @@ export default function SpotifyWidget({ endpoint = process.env.REACT_APP_SPOTIFY
     };
   }, [endpoint]);
 
-  if (!track) return null;
-  return (
-    <a className="spotify-widget" href={track.url} target="_blank" rel="noopener noreferrer" aria-label={`J’écoute ${track.title}, ${track.artist}, sur Spotify (nouvel onglet)`}>
-      {track.cover && <img src={track.cover} alt="Pochette de l’album" />}
+  if (!endpoint) return null;
+  const content = (
+    <>
+      {track?.cover ? <img src={track.cover} alt="" /> : <span className="activity-icon" aria-hidden="true">♫</span>}
       <span className="spotify-widget__text">
-        <span className="spotify-widget__label">J’écoute sur Spotify</span>
-        <strong>{track.title}</strong>
-        <span className="spotify-widget__artist">{track.artist}</span>
+        <span className="spotify-widget__label">SPOTIFY / {status === "playing" ? "EN DIRECT" : "ACTIVITÉ"}</span>
+        <strong>{track?.title || (status === "idle" ? "En pause" : status === "loading" ? "Chargement…" : "Indisponible")}</strong>
+        {track && <span className="spotify-widget__artist">{track.artist}</span>}
       </span>
-      <span className="spotify-widget__bars" aria-hidden="true"><i /><i /><i /></span>
-    </a>
+      {track && <span className="spotify-widget__bars" aria-hidden="true"><i /><i /><i /></span>}
+    </>
   );
+  return track ? <a className="spotify-widget" href={track.url} target="_blank" rel="noopener noreferrer" aria-label={`J’écoute ${track.title}, ${track.artist}, sur Spotify (nouvel onglet)`}>{content}</a> : <div className="spotify-widget" role="status">{content}</div>;
 }

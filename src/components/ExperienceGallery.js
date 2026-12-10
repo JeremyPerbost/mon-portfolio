@@ -1,4 +1,5 @@
 import React, { useRef, useState } from "react";
+import ProjectArtifact from "./ProjectArtifact";
 
 export default function ExperienceGallery({ experiences }) {
   const trackRef = useRef(null);
@@ -62,20 +63,15 @@ export default function ExperienceGallery({ experiences }) {
                 {experience.logo && <img src={experience.logo} alt={experience.logoAlt} loading="lazy" />}
               </div>
 
-              <div className="experience-details">
-                <div>
-                  <p className="experience-label">Superviseur</p>
-                  <a href={experience.supervisorHref} target={experience.supervisorHref.startsWith("http") ? "_blank" : undefined} rel="noopener noreferrer">
-                    {experience.supervisorName} <span aria-hidden="true">—</span> {experience.supervisorLabel}
-                  </a>
+              <div className={`experience-details ${index === 0 ? "experience-details--visual" : ""}`}>
+                <div className="experience-details__copy">
+                  <div>
+                    <p className="experience-label">Mission</p>
+                    <p className="experience-description">{experience.summary}</p>
+                  </div>
+                  <details className="experience-more"><summary>Voir la mission</summary><p>{experience.project}</p><a href={experience.supervisorHref} target={experience.supervisorHref.startsWith("http") ? "_blank" : undefined} rel="noopener noreferrer">{experience.supervisorName} ↗</a></details>
                 </div>
-                <div>
-                  <p className="experience-label">Mission</p>
-                  <p className="experience-description">{experience.project}</p>
-                </div>
-                <ul className="experience-tools" aria-label="Compétences mobilisées">
-                  {experience.tools.map((tool) => <li key={tool}>{tool}</li>)}
-                </ul>
+                {index === 0 && <div className="experience-artifact"><ProjectArtifact label="NETWORK / OONI" caption="ANDROID · TRAFIC · SIGNAL" description="Visualisation 3D du trafic réseau" /></div>}
               </div>
             </div>
           </article>

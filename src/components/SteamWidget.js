@@ -1,8 +1,11 @@
 import { useEffect, useState } from "react";
 import "./SteamWidget.css";
 
-export default function SteamWidget({ endpoint = process.env.REACT_APP_STEAM_ENDPOINT }) {
+const DEFAULT_ENDPOINT = "https://jeremy-spotify-now-playing.jeremy1perbost.workers.dev/steam";
+
+export default function SteamWidget({ endpoint = process.env.REACT_APP_STEAM_ENDPOINT || DEFAULT_ENDPOINT }) {
   const [game, setGame] = useState(null);
+  const [status, setStatus] = useState("loading");
 
   useEffect(() => {
     if (!endpoint) return undefined;
@@ -24,9 +27,13 @@ export default function SteamWidget({ endpoint = process.env.REACT_APP_STEAM_END
         const data = await response.json();
         nextDelay = data.isPlaying ? 15000 : 10000;
         const validUrl = /^https:\/\/store\.steampowered\.com\/app\//.test(data.url || "");
-        if (!disposed && controller === activeController) setGame(data.isPlaying && data.title && validUrl ? data : null);
+        if (!disposed && controller === activeController) {
+          const current = data.isPlaying && data.title && validUrl ? data : null;
+          setGame(current);
+          setStatus(current ? "playing" : "idle");
+        }
       } catch {
-        if (!disposed && controller === activeController) setGame(null);
+        if (!disposed && controller === activeController) { setGame(null); setStatus("unavailable"); }
       } finally {
         clearTimeout(timeout);
         if (!disposed && controller === activeController && !document.hidden) timer = setTimeout(update, nextDelay);
@@ -51,15 +58,16 @@ export default function SteamWidget({ endpoint = process.env.REACT_APP_STEAM_END
     };
   }, [endpoint]);
 
-  if (!game) return null;
-  return (
-    <a className="steam-widget" href={game.url} target="_blank" rel="noopener noreferrer" aria-label={`Je joue à ${game.title} sur Steam (nouvel onglet)`}>
-      {game.cover && <img src={game.cover} alt={`Illustration de ${game.title}`} />}
+  if (!endpoint) return null;
+  const content = (
+    <>
+      {game?.cover ? <img src={game.cover} alt="" /> : <span className="activity-icon" aria-hidden="true">◈</span>}
       <span className="steam-widget__text">
-        <span className="steam-widget__label">Je joue sur Steam</span>
-        <strong>{game.title}</strong>
+        <span className="steam-widget__label">STEAM / {status === "playing" ? "EN DIRECT" : "ACTIVITÉ"}</span>
+        <strong>{game?.title || (status === "idle" ? "Pas de jeu en cours" : status === "loading" ? "Chargement…" : "Indisponible")}</strong>
       </span>
-      <span className="steam-widget__status" aria-hidden="true" />
-    </a>
+      {game && <span className="steam-widget__status" aria-hidden="true" />}
+    </>
   );
+  return game ? <a className="steam-widget" href={game.url} target="_blank" rel="noopener noreferrer" aria-label={`Je joue à ${game.title} sur Steam (nouvel onglet)`}>{content}</a> : <div className="steam-widget" role="status">{content}</div>;
 }

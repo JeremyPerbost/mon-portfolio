@@ -2,6 +2,8 @@ import React, { useEffect, useState } from "react";
 import ProjectGallery from "../components/ProjectGallery";
 import ExperienceGallery from "../components/ExperienceGallery";
 import AboutShield from "../components/AboutShield";
+import SpotifyWidget from "../components/SpotifyWidget";
+import SteamWidget from "../components/SteamWidget";
 import TerminalGame from "../games/terminal/TerminalGame";
 import emailjs from "@emailjs/browser";
 import { motion } from "framer-motion";
@@ -131,6 +133,7 @@ const experiences = [
   {
     title: "Arizona State University (ASU)",
     date: "Mai → Août 2026 · 4 mois",
+    summary: "Analyse du trafic Android et mesure de la censure réseau avec OONI.",
     supervisorName: "Jedidiah Crandall",
     supervisorHref: "mailto:jedimaestro@asu.edu",
     supervisorLabel: "jedimaestro@asu.edu",
@@ -142,6 +145,7 @@ const experiences = [
   {
     title: "AJVDEC (Togo)",
     date: "Juin → Août 2025",
+    summary: "Conception d’un carnet de santé numérique pour une association au Togo.",
     supervisorName: "Julien Esso",
     supervisorHref: "https://www.youtube.com/@codeurauchapeau",
     supervisorLabel: "YouTube : @codeurauchapeau",
@@ -244,58 +248,15 @@ function Home() {
     return () => document.body.removeAttribute("data-active-section");
   }, [activeSection]);
 
-    useEffect(() => {
-      const sections = Array.from(document.querySelectorAll("[data-theme-section]"));
-      const scroller = document.querySelector(".content");
-      if (!sections.length || !scroller) return undefined;
-
-      let locked = false;
-
-      const handleWheel = (event) => {
-        // Let horizontal swipes and the gallery's native vertical overflow scroll freely.
-        if (event.target.closest(".project-gallery, .experience-gallery, .terminal-game")) return;
-        if (locked) return;
-        const delta = event.deltaY;
-        if (Math.abs(delta) < 24) return;
-
-        const current = sections.findIndex(
-          (section) => (section.id || section.dataset.themeSection) === activeSection
-        );
-
-        if (delta > 0 && current < sections.length - 1) {
-          event.preventDefault();
-          locked = true;
-          sections[current + 1].scrollIntoView({ behavior: "smooth", block: "start" });
-          setTimeout(() => {
-            locked = false;
-          }, 850);
-        } else if (delta < 0 && current > 0) {
-          event.preventDefault();
-          locked = true;
-          sections[current - 1].scrollIntoView({ behavior: "smooth", block: "start" });
-          setTimeout(() => {
-            locked = false;
-          }, 850);
-        }
-      };
-
-      scroller.addEventListener("wheel", handleWheel, { passive: false });
-      return () => scroller.removeEventListener("wheel", handleWheel, { passive: false });
-    }, [activeSection]);
-
   const sectionVariants = {
-    hidden: { opacity: 0, y: 140, scale: 0.93, rotateX: -2.5 },
+    hidden: { opacity: 0, y: 28 },
     visible: (i = 0) => ({
       opacity: 1,
       y: 0,
-      scale: 1,
-      rotateX: 0,
       transition: {
-        type: "spring",
-        stiffness: 210,
-        damping: 20,
-        mass: 0.9,
-        bounce: 0.35,
+        type: "tween",
+        duration: 0.65,
+        ease: [0.22, 1, 0.36, 1],
         delay: 0.07 * i,
       },
     }),
@@ -356,12 +317,13 @@ function Home() {
             <p className="eyebrow hero-eyebrow"><span className="status-dot" /> PORTFOLIO / 2026 <span>—</span> CY TECH</p>
             <h1 className="hero-title">Jérémy<span>Perbost<span className="hero-title__period">.</span></span></h1>
             <div className="hero-intro">
-              <p>Étudiant ingénieur en informatique. Je conçois des projets où se rencontrent systèmes, logiciel et cybersécurité.</p>
+              <p>Ingénieur en devenir. Systèmes, logiciel & cybersécurité.</p>
               <div className="hero-actions">
                 <a className="action-link action-link--primary" href="#projets">Explorer les projets <span aria-hidden="true">↗</span></a>
                 <a className="action-link" href="#contact">Me contacter <span aria-hidden="true">↗</span></a>
               </div>
             </div>
+            <div className="activity-dock" aria-label="Activité en direct"><SpotifyWidget /><SteamWidget /></div>
             <p className="hero-scroll">DÉFILER POUR EXPLORER <span aria-hidden="true">↓</span></p>
           </div>
           <div className="hero-object" aria-label="Bouclier 3D" onPointerMove={handleHeroPointerMove} onPointerLeave={resetHeroPointer}>
@@ -391,9 +353,9 @@ function Home() {
           <div className="about-text">
             <h2 className="section-heading">À propos<span aria-hidden="true">.</span></h2>
             <p className="section-body">
-              Je suis Jérémy Perbost, étudiant en deuxième année d’école d’ingénieur informatique à CY Tech. Je m’intéresse à la cybersécurité, aux systèmes et à la façon dont les logiciels fonctionnent en profondeur.
+              Étudiant ingénieur à CY Tech. J’explore la cybersécurité et les systèmes en créant des logiciels concrets.
             </p>
-            <p className="about-note">J’aime apprendre en construisant : du code bas niveau aux applications web, chaque projet est une occasion de comprendre un peu mieux le système derrière l’interface.</p>
+            <p className="about-note">Du code bas niveau aux interfaces, je construis pour comprendre.</p>
             <div className="about-badges">
               <img src="/ressources/cytech-logo.png" alt="CY Tech" loading="lazy" />
             </div>
@@ -416,9 +378,6 @@ function Home() {
         <div className="section-content skills">
           <div className="skills-header">
             <h2 className="section-heading">Compétences<span aria-hidden="true">.</span></h2>
-            <p className="section-body">
-              Je suis organisé et rigoureux dans mon travail, habitué à collaborer efficacement en équipe. J’aime apprendre de nouvelles technologies et relever des défis techniques. Toujours force de proposition, je cherche à créer des solutions propres et efficaces.
-            </p>
           </div>
 
           <div className="skill-groups">
