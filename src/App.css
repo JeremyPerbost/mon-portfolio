@@ -3,8 +3,7 @@ body {
   font-family: "Inter", Arial, sans-serif;
   font-size: 15px;
   color: #f2f6ff;
-  background: #080b15;
-  transition: background 0.9s ease;
+  background: #060c15;
   overscroll-behavior: none;
   overflow: hidden;
 }
@@ -211,6 +210,8 @@ body:not([data-active-section="accueil"]) .navbar {
   position: relative;
   z-index: 1;
   overflow-x: hidden;
+  scrollbar-color: #314858 #060c15;
+  scrollbar-width: thin;
   flex: 1;
   min-height: 0;
   height: 100vh;
@@ -218,6 +219,20 @@ body:not([data-active-section="accueil"]) .navbar {
   scroll-snap-type: y mandatory;
   -webkit-scroll-snap-type: y mandatory;
   background: transparent;
+}
+
+.content::-webkit-scrollbar {
+  width: 9px;
+}
+
+.content::-webkit-scrollbar-track {
+  background: #060c15;
+}
+
+.content::-webkit-scrollbar-thumb {
+  border: 2px solid #060c15;
+  border-radius: 9px;
+  background: #314858;
 }
 
 .section {
@@ -238,16 +253,6 @@ body:not([data-active-section="accueil"]) .navbar {
 
 body:not([data-active-section="accueil"]) .section {
   padding: 32px 10vw 96px;
-}
-
-.section::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(circle at 50% 20%, rgba(255, 255, 255, 0.05), transparent 50%);
-  opacity: 0.6;
-  pointer-events: none;
-  z-index: 0;
 }
 
 .section-content {
