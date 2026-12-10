@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="8" fill="#081119"/>
+  <path d="M8 8h20M8 8v20" fill="none" stroke="#74d4c9" stroke-width="2"/>
+  <text x="8" y="46" fill="#e7ece8" font-family="Arial,sans-serif" font-size="33" font-weight="800" letter-spacing="-4">JP</text>
+  <circle cx="51" cy="47" r="4" fill="#d29a73"/>
+</svg>

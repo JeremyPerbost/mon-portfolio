@@ -6,6 +6,7 @@ import InteractiveBackground from "./components/InteractiveBackground";
 import SpotifyWidget from "./components/SpotifyWidget";
 import SteamWidget from "./components/SteamWidget";
 import './App.css';
+import './ArtDirection.css';
 
 function App() {
   const navLinks = [

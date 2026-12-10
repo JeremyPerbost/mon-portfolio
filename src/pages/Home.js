@@ -6,13 +6,6 @@ import TerminalGame from "../games/terminal/TerminalGame";
 import emailjs from "@emailjs/browser";
 import { motion } from "framer-motion";
 
-const phrases = [
-  "Bienvenue dans le portfolio de Jérémy Perbost.",
-  "je suis né dans le C.",
-  "je préfère le rock",
-  "./let's_go",
-];
-
 const skills = [
   { src: "/ressources/icones_competences/javascript.webp", alt: "JavaScript" },
   { src: "/ressources/icones_competences/Typescript.png", alt: "TypeScript" },
@@ -33,6 +26,12 @@ const skills = [
   { src: "/ressources/icones_competences/godot.svg", alt: "Godot" },
   { src: "/ressources/icones_competences/docker.png", alt: "Docker" },
   { src: "/ressources/icones_competences/Git.png", alt: "Git" },
+];
+
+const skillGroups = [
+  { title: "Langages", items: [skills[0], skills[1], skills[2], skills[3], skills[4], skills[5], skills[6], skills[12]] },
+  { title: "Web & plateformes", items: [skills[7], skills[8], skills[9], skills[13], skills[15]] },
+  { title: "Systèmes & outils", items: [skills[10], skills[11], skills[14], skills[16], skills[17], skills[18]] },
 ];
 
 const projects = [
@@ -58,6 +57,7 @@ const projects = [
   {
     title: "Critical System Verification",
     category: "Systèmes distribués",
+    visual: "network",
     symbol: "↔",
     href: "https://github.com/misterjc1/critical-system-verification-prf-26",
     tagline: "Modéliser et vérifier la sécurité d’un réseau ferroviaire.",
@@ -161,11 +161,23 @@ const sectionNav = [
 ];
 
 function Home() {
-  const [currentIndex, setCurrentIndex] = useState(0);
-  const [text, setText] = useState("");
   const [activeSection, setActiveSection] = useState("accueil");
   const [formData, setFormData] = useState({ name: "", email: "", message: "" });
   const [sending, setSending] = useState(false);
+
+  const handleHeroPointerMove = (event) => {
+    if (event.pointerType === "touch" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const rect = event.currentTarget.getBoundingClientRect();
+    const horizontal = (event.clientX - rect.left) / rect.width - 0.5;
+    const vertical = (event.clientY - rect.top) / rect.height - 0.5;
+    event.currentTarget.style.setProperty("--hero-rotate-x", `${(-vertical * 5).toFixed(2)}deg`);
+    event.currentTarget.style.setProperty("--hero-rotate-y", `${(horizontal * 5).toFixed(2)}deg`);
+  };
+
+  const resetHeroPointer = (event) => {
+    event.currentTarget.style.setProperty("--hero-rotate-x", "0deg");
+    event.currentTarget.style.setProperty("--hero-rotate-y", "0deg");
+  };
 
   useEffect(() => {
     const targetId = decodeURIComponent(window.location.hash.slice(1));
@@ -189,33 +201,6 @@ function Home() {
 
     return () => window.cancelAnimationFrame(frame);
   }, []);
-
-  useEffect(() => {
-    let timer;
-    const phrase = phrases[currentIndex];
-
-    const type = (i = 0) => {
-      if (i <= phrase.length) {
-        setText(phrase.slice(0, i));
-        timer = setTimeout(() => type(i + 1), 75);
-      } else {
-        timer = setTimeout(() => erase(phrase.length), 1300);
-      }
-    };
-
-    const erase = (i) => {
-      if (i >= 0) {
-        setText(phrase.slice(0, i));
-        timer = setTimeout(() => erase(i - 1), 30);
-      } else {
-        setCurrentIndex((prev) => (prev + 1) % phrases.length);
-      }
-    };
-
-    type();
-
-    return () => clearTimeout(timer);
-  }, [currentIndex]);
 
   useEffect(() => {
     const sections = document.querySelectorAll("[data-theme-section]");
@@ -349,22 +334,17 @@ function Home() {
   return (
     <>
       <div className="section-rail" aria-label="Navigation des sections">
-        {sectionNav.map((item) => (
-          <a
-            key={item.id}
-            href={`#${item.id}`}
-            className={`rail-dot ${activeSection === item.id ? "rail-dot--active" : ""}`}
-            aria-label={item.label}
-          >
-            <span className="rail-dot__label">{item.label}</span>
-          </a>
-        ))}
+        <span className="section-rail__index">{String(sectionNav.findIndex((item) => item.id === activeSection) + 1).padStart(2, "0")}</span>
+        <span className="section-rail__line" aria-hidden="true" />
+        <span className="section-rail__total">07</span>
       </div>
 
       <motion.section
         id="accueil"
         className="section section-hero"
         data-theme-section="hero"
+        data-index="01"
+        data-label="INTRODUCTION"
         initial="hidden"
         whileInView="visible"
         viewport={{ once: true, amount: 0.35 }}
@@ -372,10 +352,23 @@ function Home() {
         custom={0}
       >
         <div className="section-content hero">
-          <p className="hero-typed">
-            {text}
-            <span className="hero-caret" aria-hidden="true" />
-          </p>
+          <div className="hero-copy">
+            <p className="eyebrow hero-eyebrow"><span className="status-dot" /> PORTFOLIO / 2026 <span>—</span> CY TECH</p>
+            <h1 className="hero-title">Jérémy<span>Perbost<span className="hero-title__period">.</span></span></h1>
+            <div className="hero-intro">
+              <p>Étudiant ingénieur en informatique. Je conçois des projets où se rencontrent systèmes, logiciel et cybersécurité.</p>
+              <div className="hero-actions">
+                <a className="action-link action-link--primary" href="#projets">Explorer les projets <span aria-hidden="true">↗</span></a>
+                <a className="action-link" href="#contact">Me contacter <span aria-hidden="true">↗</span></a>
+              </div>
+            </div>
+            <p className="hero-scroll">DÉFILER POUR EXPLORER <span aria-hidden="true">↓</span></p>
+          </div>
+          <div className="hero-object" aria-label="Bouclier 3D" onPointerMove={handleHeroPointerMove} onPointerLeave={resetHeroPointer}>
+            <div className="hero-object__top"><span>OBJET / 001</span><span>PROTECTION NUMÉRIQUE</span></div>
+            <div className="hero-object__stage"><AboutShield /></div>
+            <div className="hero-object__bottom"><span>CONSTRUIRE / COMPRENDRE / PROTÉGER</span><span>JP — 26</span></div>
+          </div>
         </div>
       </motion.section>
 
@@ -383,6 +376,8 @@ function Home() {
         id="about"
         className="section section-about"
         data-theme-section="about"
+        data-index="02"
+        data-label="PROFIL"
         initial="hidden"
         whileInView="visible"
         viewport={{ once: true, amount: 0.35 }}
@@ -396,13 +391,13 @@ function Home() {
           <div className="about-text">
             <h2 className="section-heading">À propos<span aria-hidden="true">.</span></h2>
             <p className="section-body">
-              Je me présentes : Jérémy perbost, étudiant en deuxième année d'école d'ingénieur informatique à CY-tech. Passioné par l'informatique et la cybersécurité
+              Je suis Jérémy Perbost, étudiant en deuxième année d’école d’ingénieur informatique à CY Tech. Je m’intéresse à la cybersécurité, aux systèmes et à la façon dont les logiciels fonctionnent en profondeur.
             </p>
+            <p className="about-note">J’aime apprendre en construisant : du code bas niveau aux applications web, chaque projet est une occasion de comprendre un peu mieux le système derrière l’interface.</p>
             <div className="about-badges">
               <img src="/ressources/cytech-logo.png" alt="CY Tech" loading="lazy" />
             </div>
           </div>
-          <AboutShield />
         </div>
       </motion.section>
 
@@ -410,6 +405,8 @@ function Home() {
         id="competences"
         className="section section-skills"
         data-theme-section="skills"
+        data-index="03"
+        data-label="SAVOIR-FAIRE"
         initial="hidden"
         whileInView="visible"
         viewport={{ once: true, amount: 0.35 }}
@@ -424,15 +421,20 @@ function Home() {
             </p>
           </div>
 
-          <div className="skills-marquee" aria-label="Logos de compétences en défilement">
-            <div className="skills-track">
-              {[...skills, ...skills].map((logo, index) => (
-                <div className="skill-chip" key={`${logo.alt}-${index}`}>
-                  <img src={logo.src} alt={logo.alt} loading="lazy" />
-                  <span>{logo.alt}</span>
+          <div className="skill-groups">
+            {skillGroups.map((group, index) => (
+              <div className="skill-group" key={group.title}>
+                <div className="skill-group__heading"><span>0{index + 1}</span><h3>{group.title}</h3></div>
+                <div className="skill-group__items">
+                  {group.items.map((skill) => (
+                    <div className="skill-item" key={skill.alt}>
+                      <img src={skill.src} alt="" loading="lazy" />
+                      <span>{skill.alt}</span>
+                    </div>
+                  ))}
                 </div>
-              ))}
-            </div>
+              </div>
+            ))}
           </div>
         </div>
       </motion.section>
@@ -441,6 +443,8 @@ function Home() {
         id="experiences"
         className="section section-experiences"
         data-theme-section="experiences"
+        data-index="04"
+        data-label="PARCOURS"
       >
         <div className="section-content experiences">
           <ExperienceGallery experiences={experiences} />
@@ -451,6 +455,8 @@ function Home() {
         id="projets"
         className="section section-projects"
         data-theme-section="projects"
+        data-index="05"
+        data-label="SÉLECTION"
       >
         <div className="section-content projects">
           <ProjectGallery projects={projects} />
@@ -461,6 +467,8 @@ function Home() {
         id="contact"
         className="section section-contact"
         data-theme-section="contact"
+        data-index="06"
+        data-label="ÉCHANGEONS"
         initial="hidden"
         whileInView="visible"
         viewport={{ once: true, amount: 0.35 }}
@@ -526,6 +534,8 @@ function Home() {
         id="terminal"
         className="section section-terminal"
         data-theme-section="terminal"
+        data-index="07"
+        data-label="EXPÉRIMENTATION"
         initial="hidden"
         whileInView="visible"
         viewport={{ once: true, amount: 0.35 }}

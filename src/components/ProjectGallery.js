@@ -1,4 +1,5 @@
 import React, { useRef, useState } from "react";
+import ProjectArtifact from "./ProjectArtifact";
 
 export default function ProjectGallery({ projects }) {
   const trackRef = useRef(null);
@@ -68,6 +69,8 @@ export default function ProjectGallery({ projects }) {
               <div className={`project-visual ${project.visual === "retro" ? "project-visual--retro" : ""}`}>
                 {project.image ? (
                   <img src={project.image} alt={`Aperçu du projet ${project.title}`} loading="lazy" />
+                ) : project.visual === "network" ? (
+                  <ProjectArtifact />
                 ) : project.visual === "retro" ? (
                   <div className="retro-art" aria-label="Illustration du projet de rétro-ingénierie Mega Drive" role="img">
                     <span className="retro-art__platform">SEGA MEGA DRIVE / GENESIS</span>
