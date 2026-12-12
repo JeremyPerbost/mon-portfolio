@@ -46,7 +46,7 @@ function App() {
           </Routes>
         </main>
 
-        <footer className="footer" id="contact">
+        <footer className="footer">
           <span>© 2026 Jérémy Perbost</span>
         </footer>
       </div>

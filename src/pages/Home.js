@@ -6,7 +6,7 @@ import SpotifyWidget from "../components/SpotifyWidget";
 import SteamWidget from "../components/SteamWidget";
 import TerminalGame from "../games/terminal/TerminalGame";
 import emailjs from "@emailjs/browser";
-import { motion } from "framer-motion";
+import Workstation from "../components/Workstation";
 
 const skills = [
   { src: "/ressources/icones_competences/javascript.webp", alt: "JavaScript" },
@@ -154,113 +154,44 @@ const experiences = [
   },
 ];
 
-const sectionNav = [
-  { id: "accueil", label: "Accueil" },
-  { id: "about", label: "À propos" },
-  { id: "competences", label: "Compétences" },
-  { id: "experiences", label: "Expériences" },
-  { id: "projets", label: "Projets" },
-  { id: "contact", label: "Contact" },
-  { id: "terminal", label: "Terminal" },
-];
-
 function Home() {
-  const [activeSection, setActiveSection] = useState("accueil");
+
   const [formData, setFormData] = useState({ name: "", email: "", message: "" });
   const [sending, setSending] = useState(false);
 
-  const handleHeroPointerMove = (event) => {
-    if (event.pointerType === "touch" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const rect = event.currentTarget.getBoundingClientRect();
-    const horizontal = (event.clientX - rect.left) / rect.width - 0.5;
-    const vertical = (event.clientY - rect.top) / rect.height - 0.5;
-    event.currentTarget.style.setProperty("--hero-rotate-x", `${(-vertical * 5).toFixed(2)}deg`);
-    event.currentTarget.style.setProperty("--hero-rotate-y", `${(horizontal * 5).toFixed(2)}deg`);
-  };
-
-  const resetHeroPointer = (event) => {
-    event.currentTarget.style.setProperty("--hero-rotate-x", "0deg");
-    event.currentTarget.style.setProperty("--hero-rotate-y", "0deg");
-  };
-
   useEffect(() => {
-    const targetId = decodeURIComponent(window.location.hash.slice(1));
-    if (!targetId) return undefined;
-
-    const frame = window.requestAnimationFrame(() => {
-      const target = document.getElementById(targetId);
-      const scroller = document.querySelector(".content");
-      if (!target || !scroller) return;
-
-      const previousBehavior = scroller.style.scrollBehavior;
-      const previousSnap = scroller.style.scrollSnapType;
-      scroller.style.scrollBehavior = "auto";
-      scroller.style.scrollSnapType = "none";
-      scroller.scrollTop = target.offsetTop;
-      window.requestAnimationFrame(() => {
-        scroller.style.scrollBehavior = previousBehavior;
-        scroller.style.scrollSnapType = previousSnap;
-      });
-    });
-
-    return () => window.cancelAnimationFrame(frame);
-  }, []);
-
-  useEffect(() => {
-    const sections = document.querySelectorAll("[data-theme-section]");
-    const themeObserver = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => a.intersectionRatio - b.intersectionRatio);
-
-        const active = visible[visible.length - 1];
-        if (active?.target?.dataset?.themeSection) {
-          document.body.setAttribute("data-theme", active.target.dataset.themeSection);
-          setActiveSection(active.target.id || active.target.dataset.themeSection);
-        }
-      },
-      { threshold: 0.55 }
-    );
-
-    sections.forEach((section) => themeObserver.observe(section));
-
-    if (sections[0]?.dataset?.themeSection) {
-      document.body.setAttribute("data-theme", sections[0].dataset.themeSection);
-      setActiveSection(sections[0].id || sections[0].dataset.themeSection);
-    }
-
+    const scroller = document.querySelector(".content");
+    const sections = [...scroller.querySelectorAll("section[data-theme-section]")];
+    const links = [...document.querySelectorAll(".nav-link")];
+    const update = () => {
+      const current = sections.filter(section => section.getBoundingClientRect().top <= scroller.clientHeight * .45).pop() || sections[0];
+      if (document.body.dataset.activeSection !== current.id) {
+        document.body.dataset.activeSection = current.id;
+        document.body.dataset.theme = current.dataset.themeSection;
+        links.forEach(link => link.hash === "#" + current.id ? link.setAttribute("aria-current", "location") : link.removeAttribute("aria-current"));
+      }
+      scroller.parentElement.style.setProperty("--progress", scroller.scrollTop / Math.max(1, scroller.scrollHeight - scroller.clientHeight));
+    };
+    const observer = new IntersectionObserver(entries => entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add("entered");
+        observer.unobserve(entry.target);
+      }
+    }), { root: scroller, threshold: .04 });
+    sections.forEach(section => observer.observe(section));
+    const target = sections.find(section => "#" + section.id === window.location.hash);
+    if (target) scroller.scrollTo({top: target.offsetTop, behavior: "instant"});
+    update();
+    scroller.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
     return () => {
-      themeObserver.disconnect();
-      document.body.removeAttribute("data-theme");
+      observer.disconnect();
+      scroller.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+      delete document.body.dataset.activeSection;
+      delete document.body.dataset.theme;
     };
   }, []);
-
-  useEffect(() => {
-    const sections = Array.from(document.querySelectorAll("[data-theme-section]"));
-    sections.forEach((section) => {
-      const id = section.id || section.dataset.themeSection;
-      const isActive = id === activeSection;
-      section.classList.toggle("section--focused", isActive);
-      section.classList.toggle("section--muted", !isActive);
-    });
-    document.body.setAttribute("data-active-section", activeSection);
-    return () => document.body.removeAttribute("data-active-section");
-  }, [activeSection]);
-
-  const sectionVariants = {
-    hidden: { opacity: 0, y: 28 },
-    visible: (i = 0) => ({
-      opacity: 1,
-      y: 0,
-      transition: {
-        type: "tween",
-        duration: 0.65,
-        ease: [0.22, 1, 0.36, 1],
-        delay: 0.07 * i,
-      },
-    }),
-  };
 
   const handleContactChange = (e) => {
     const { name, value } = e.target;
@@ -294,57 +225,34 @@ function Home() {
 
   return (
     <>
-      <div className="section-rail" aria-label="Navigation des sections">
-        <span className="section-rail__index">{String(sectionNav.findIndex((item) => item.id === activeSection) + 1).padStart(2, "0")}</span>
-        <span className="section-rail__line" aria-hidden="true" />
-        <span className="section-rail__total">07</span>
-      </div>
-
-      <motion.section
+      <section
         id="accueil"
         className="section section-hero"
         data-theme-section="hero"
         data-index="01"
         data-label="INTRODUCTION"
-        initial="hidden"
-        whileInView="visible"
-        viewport={{ once: true, amount: 0.35 }}
-        variants={sectionVariants}
-        custom={0}
       >
         <div className="section-content hero">
           <div className="hero-copy">
-            <p className="eyebrow hero-eyebrow"><span className="status-dot" /> PORTFOLIO / 2026 <span>—</span> CY TECH</p>
-            <h1 className="hero-title">Jérémy<span>Perbost<span className="hero-title__period">.</span></span></h1>
-            <div className="hero-intro">
-              <p>Ingénieur en devenir. Systèmes, logiciel & cybersécurité.</p>
-              <div className="hero-actions">
-                <a className="action-link action-link--primary" href="#projets">Explorer les projets <span aria-hidden="true">↗</span></a>
-                <a className="action-link" href="#contact">Me contacter <span aria-hidden="true">↗</span></a>
-              </div>
+            <p className="eyebrow hero-eyebrow"><span className="status-dot" /> Étudiant ingénieur à CY Tech</p>
+            <h1 className="hero-title">Jérémy <span>Perbost<span className="hero-title__period">.</span></span></h1>
+            <p className="lead">Je démonte des jeux rétro, j’analyse des réseaux et je développe mes propres jeux.</p>
+            <div className="hero-actions">
+              <a className="action-link action-link--primary" href="#projets">Mes projets <span aria-hidden="true">↓</span></a>
+              <a className="action-link" href="#terminal">Jouer à Terminal <span aria-hidden="true">↗</span></a>
             </div>
             <div className="activity-dock" aria-label="Activité en direct"><SpotifyWidget /><SteamWidget /></div>
-            <p className="hero-scroll">DÉFILER POUR EXPLORER <span aria-hidden="true">↓</span></p>
           </div>
-          <div className="hero-object" aria-label="Bouclier 3D" onPointerMove={handleHeroPointerMove} onPointerLeave={resetHeroPointer}>
-            <div className="hero-object__top"><span>OBJET / 001</span><span>PROTECTION NUMÉRIQUE</span></div>
-            <div className="hero-object__stage"><AboutShield /></div>
-            <div className="hero-object__bottom"><span>CONSTRUIRE / COMPRENDRE / PROTÉGER</span><span>JP — 26</span></div>
-          </div>
+          <Workstation />
         </div>
-      </motion.section>
+      </section>
 
-      <motion.section
+      <section
         id="about"
         className="section section-about"
         data-theme-section="about"
         data-index="02"
         data-label="PROFIL"
-        initial="hidden"
-        whileInView="visible"
-        viewport={{ once: true, amount: 0.35 }}
-        variants={sectionVariants}
-        custom={1}
       >
         <div className="section-content about">
           <div className="about-media">
@@ -353,27 +261,22 @@ function Home() {
           <div className="about-text">
             <h2 className="section-heading">À propos<span aria-hidden="true">.</span></h2>
             <p className="section-body">
-              Étudiant ingénieur à CY Tech. J’explore la cybersécurité et les systèmes en créant des logiciels concrets.
+              Ce qui m’intéresse en cybersécurité, c’est de comprendre ce qui se passe sous la surface, du code assembleur d’une Mega Drive au trafic réseau d’un téléphone Android.
             </p>
-            <p className="about-note">Du code bas niveau aux interfaces, je construis pour comprendre.</p>
-            <div className="about-badges">
+
+            <div className="about-badges"><AboutShield />
               <img src="/ressources/cytech-logo.png" alt="CY Tech" loading="lazy" />
             </div>
           </div>
         </div>
-      </motion.section>
+      </section>
 
-      <motion.section
+      <section
         id="competences"
         className="section section-skills"
         data-theme-section="skills"
         data-index="03"
         data-label="SAVOIR-FAIRE"
-        initial="hidden"
-        whileInView="visible"
-        viewport={{ once: true, amount: 0.35 }}
-        variants={sectionVariants}
-        custom={2}
       >
         <div className="section-content skills">
           <div className="skills-header">
@@ -396,7 +299,7 @@ function Home() {
             ))}
           </div>
         </div>
-      </motion.section>
+      </section>
 
       <section
         id="experiences"
@@ -422,17 +325,12 @@ function Home() {
         </div>
       </section>
 
-      <motion.section
+      <section
         id="contact"
         className="section section-contact"
         data-theme-section="contact"
         data-index="06"
         data-label="ÉCHANGEONS"
-        initial="hidden"
-        whileInView="visible"
-        viewport={{ once: true, amount: 0.35 }}
-        variants={sectionVariants}
-        custom={5}
       >
         <div className="section-content contact">
           <div className="contact-header">
@@ -465,7 +363,7 @@ function Home() {
             </aside>
 
             <form className="contact-form" onSubmit={handleContactSubmit} autoComplete="on">
-              <div className="contact-form__topline"><span>Écrivez-moi</span><span aria-hidden="true">01 — 03</span></div>
+
               <div className="contact-form__row">
                 <label className="contact-field">
                   <span>Nom</span>
@@ -487,19 +385,14 @@ function Home() {
             </form>
           </div>
         </div>
-      </motion.section>
+      </section>
 
-      <motion.section
+      <section
         id="terminal"
         className="section section-terminal"
         data-theme-section="terminal"
         data-index="07"
         data-label="EXPÉRIMENTATION"
-        initial="hidden"
-        whileInView="visible"
-        viewport={{ once: true, amount: 0.35 }}
-        variants={sectionVariants}
-        custom={6}
       >
         <div className="section-content terminal-section">
           <div className="terminal-section__header">
@@ -507,7 +400,7 @@ function Home() {
           </div>
           <TerminalGame />
         </div>
-      </motion.section>
+      </section>
     </>
   );
 }

@@ -5,12 +5,12 @@ export default function ProjectGallery({ projects }) {
   const trackRef = useRef(null);
   const [active, setActive] = useState(0);
 
-  const goTo = (index) => {
+  const goTo = (index, direct = false) => {
     const track = trackRef.current;
     const next = Math.max(0, Math.min(projects.length - 1, index));
     track.scrollTo({
       left: next * track.clientWidth,
-      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+      behavior: direct || window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
     });
   };
 
@@ -31,6 +31,13 @@ export default function ProjectGallery({ projects }) {
         </div>
       </header>
 
+      <div className="project-picker">
+        {projects.map((project, index) => (
+          <button key={project.href} type="button" aria-pressed={active === index} onClick={() => goTo(index, true)}>
+            {project.title.split(" (")[0]}
+          </button>
+        ))}
+      </div>
       <div
         className="projects-track"
         ref={trackRef}
@@ -39,7 +46,7 @@ export default function ProjectGallery({ projects }) {
         onKeyDown={handleKeyDown}
         onScroll={() => {
           const track = trackRef.current;
-          setActive(Math.round(track.scrollLeft / track.clientWidth));
+          if (track.clientWidth) setActive(Math.round(track.scrollLeft / track.clientWidth));
         }}
       >
         {projects.map((project, index) => (

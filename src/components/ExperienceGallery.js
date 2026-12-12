@@ -1,5 +1,5 @@
 import React, { useRef, useState } from "react";
-import ProjectArtifact from "./ProjectArtifact";
+
 
 export default function ExperienceGallery({ experiences }) {
   const trackRef = useRef(null);
@@ -32,7 +32,7 @@ export default function ExperienceGallery({ experiences }) {
   return (
     <div className="experience-gallery" role="region" aria-roledescription="carrousel" aria-label="Expériences professionnelles">
       <header className="experience-header">
-        <h2 className="section-heading">Expériences professionnelles<span aria-hidden="true">.</span></h2>
+        <h2 className="section-heading">Expériences<span aria-hidden="true">.</span></h2>
       </header>
 
       <div
@@ -63,7 +63,7 @@ export default function ExperienceGallery({ experiences }) {
                 {experience.logo && <img src={experience.logo} alt={experience.logoAlt} loading="lazy" />}
               </div>
 
-              <div className={`experience-details ${index === 0 ? "experience-details--visual" : ""}`}>
+              <div className="experience-details">
                 <div className="experience-details__copy">
                   <div>
                     <p className="experience-label">Mission</p>
@@ -71,7 +71,7 @@ export default function ExperienceGallery({ experiences }) {
                   </div>
                   <details className="experience-more"><summary>Voir la mission</summary><p>{experience.project}</p><a href={experience.supervisorHref} target={experience.supervisorHref.startsWith("http") ? "_blank" : undefined} rel="noopener noreferrer">{experience.supervisorName} ↗</a></details>
                 </div>
-                {index === 0 && <div className="experience-artifact"><ProjectArtifact label="NETWORK / OONI" caption="ANDROID · TRAFIC · SIGNAL" description="Visualisation 3D du trafic réseau" /></div>}
+
               </div>
             </div>
           </article>
