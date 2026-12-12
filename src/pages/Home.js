@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from "react";
 import ProjectGallery from "../components/ProjectGallery";
 import ExperienceGallery from "../components/ExperienceGallery";
-import AboutShield from "../components/AboutShield";
+import CyTechLogo from "../components/CyTechLogo";
+import AnimatedTitle, { Lettering } from "../components/AnimatedTitle";
 import SpotifyWidget from "../components/SpotifyWidget";
 import SteamWidget from "../components/SteamWidget";
 import TerminalGame from "../games/terminal/TerminalGame";
@@ -168,6 +169,9 @@ function Home({ scheme, toggleScheme }) {
     const update = () => {
       const current = sections.filter(section => section.getBoundingClientRect().top <= scroller.clientHeight * .45).pop() || sections[0];
       if (document.body.dataset.activeSection !== current.id) {
+        const previous = sections.findIndex(section => section.id === document.body.dataset.activeSection);
+        current.dataset.direction = previous > sections.indexOf(current) ? "up" : "down";
+        sections.forEach(section => section.classList.toggle("on-stage", section === current));
         document.body.dataset.activeSection = current.id;
         document.body.dataset.theme = current.dataset.themeSection;
         links.forEach(link => link.hash === "#" + current.id ? link.setAttribute("aria-current", "location") : link.removeAttribute("aria-current"));
@@ -223,7 +227,7 @@ function Home({ scheme, toggleScheme }) {
     <>
       <section
         id="accueil"
-        className="section section-hero entered"
+        className="section section-hero"
         data-theme-section="hero"
         data-index="01"
         data-label="INTRODUCTION"
@@ -234,7 +238,7 @@ function Home({ scheme, toggleScheme }) {
         <div className="section-content hero">
           <div className="hero-copy">
             <p className="eyebrow hero-eyebrow"><span className="status-dot" /> Étudiant ingénieur à CY Tech</p>
-            <h1 className="hero-title">Jérémy <span>Perbost<span className="hero-title__period">.</span></span></h1>
+            <h1 className="hero-title" aria-label="Jérémy Perbost"><Lettering text="Jérémy" /><span><Lettering text="Perbost" /><span className="hero-title__period">.</span></span></h1>
             <p className="lead">J’explore le code des jeux rétro, j’analyse les réseaux et je crée des jeux vidéo.</p>
             <div className="hero-actions">
               <a className="action-link action-link--primary" href="#projets">Mes projets <span aria-hidden="true">↓</span></a>
@@ -258,14 +262,12 @@ function Home({ scheme, toggleScheme }) {
             <img src="/ressources/photo.jpg" alt="Jérémy Perbost" loading="lazy" />
           </div>
           <div className="about-text">
-            <h2 className="section-heading">À propos<span aria-hidden="true">.</span></h2>
+            <AnimatedTitle>À propos</AnimatedTitle>
             <p className="section-body">
               Ce qui m’intéresse en cybersécurité, c’est de comprendre ce qui se passe sous la surface, du code assembleur d’une Mega Drive au trafic réseau d’un téléphone Android.
             </p>
 
-            <div className="about-badges"><AboutShield />
-              <img src="/ressources/cytech-logo.png" alt="CY Tech" loading="lazy" />
-            </div>
+            <CyTechLogo scheme={scheme} />
           </div>
         </div>
       </section>
@@ -279,7 +281,7 @@ function Home({ scheme, toggleScheme }) {
       >
         <div className="section-content skills">
           <div className="skills-header">
-            <h2 className="section-heading">Compétences<span aria-hidden="true">.</span></h2>
+            <AnimatedTitle>Compétences</AnimatedTitle>
           </div>
 
           <div className="skill-groups">
@@ -288,7 +290,7 @@ function Home({ scheme, toggleScheme }) {
                 <div className="skill-group__heading"><span>0{index + 1}</span><h3>{group.title}</h3></div>
                 <div className="skill-group__items">
                   {group.items.map((skill) => (
-                    <div className="skill-item" key={skill.alt}>
+                    <div className="skill-item" style={{"--order": group.items.indexOf(skill) + index * 2}} key={skill.alt}>
                       <img src={skill.src} alt="" loading="lazy" />
                       <span>{skill.alt}</span>
                     </div>
@@ -333,7 +335,7 @@ function Home({ scheme, toggleScheme }) {
       >
         <div className="section-content contact">
           <div className="contact-header">
-            <h2 className="section-heading">Me contacter<span aria-hidden="true">.</span></h2>
+            <AnimatedTitle>Me contacter</AnimatedTitle>
           </div>
 
           <div className="contact-grid">
@@ -395,7 +397,7 @@ function Home({ scheme, toggleScheme }) {
       >
         <div className="section-content terminal-section">
           <div className="terminal-section__header">
-            <h2 className="section-heading">Terminal<span aria-hidden="true">.</span></h2>
+            <AnimatedTitle>Terminal</AnimatedTitle>
           </div>
           <TerminalGame />
         </div>

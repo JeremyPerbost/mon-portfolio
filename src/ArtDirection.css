@@ -163,9 +163,6 @@ body .section.section-terminal .section-heading > span { color: var(--copper); }
 .about-media::after { content: "JP / PORTRAIT 01"; display: block; padding: 14px 0 2px; color: var(--muted); font: 500 .6rem var(--mono); letter-spacing: .16em; }
 .about-text { max-width: 620px; gap: 24px; }
 .about-note { margin: 0; padding-left: 22px; border-left: 2px solid var(--copper); color: #8fa4a8; font-size: .96rem; line-height: 1.7; }
-.about-badges { padding-top: 18px; border-top: 1px solid var(--line); }
-.about-badges::before { content: "FORMATION / "; margin-right: 18px; color: var(--copper); font: 500 .64rem var(--mono); letter-spacing: .1em; }
-.about-badges img { height: 40px; }
 
 .skills { grid-template-rows: auto minmax(0, 1fr); gap: clamp(22px, 4vh, 42px); max-width: 1200px; }
 .skills-header { grid-template-columns: minmax(0, 1fr) minmax(240px, .82fr); align-items: end; gap: 40px; }
@@ -211,13 +208,10 @@ body .section.section-terminal .section-heading > span { color: var(--copper); }
 .experience-more summary::-webkit-details-marker, .project-details summary::-webkit-details-marker { display: none; }
 .experience-more p, .project-details p { max-width: 56ch; margin: 8px 0 14px; }
 .experience-more a { color: var(--copper); }
-.experience-slide:not([inert]) .experience-summary,
-.project-slide:not([inert]) .project-feature__copy { animation: slide-in .4s backwards; }
 .experience-tools li, .project-stack li { border-radius: 2px; border: 1px solid var(--line); background: rgba(116, 212, 201, .035); color: #adc3c3; font-family: var(--mono); }
 .experience-arrows button, .project-arrows button { border-radius: 2px; border-color: var(--line); background: #10242c; color: var(--paper); }
 .experience-arrows button:hover:not(:disabled), .project-arrows button:hover:not(:disabled) { background: var(--cyan); color: var(--ink); }
 .project-visual { padding: 20px; background: #102731; border-color: var(--line); }
-.project-slide:not([inert]) .project-visual { animation: slide-in .46s backwards; }
 .project-type-art { color: var(--cyan); }
 .project-feature__copy { padding: clamp(20px, 2.4vw, 36px); }
 .project-category { margin-bottom: 10px; }
@@ -277,7 +271,6 @@ body .section.section-terminal .section-heading > span { color: var(--copper); }
   .section::before { top: 88px; left: 7vw; }
   .section-content.hero { grid-template-columns: minmax(0, 1fr) minmax(230px, .65fr); gap: 32px; }
   .hero-object { min-height: 420px; }
-  .hero-object .about-shield { width: clamp(160px, 22vw, 230px); }
   .about { grid-template-columns: minmax(220px, .7fr) minmax(0, 1fr); gap: 38px; grid-template-areas: none; }
   .about-media, .about-text { grid-area: auto; }
 }
@@ -299,7 +292,6 @@ body .section.section-terminal .section-heading > span { color: var(--copper); }
   .hero-actions { margin-top: 16px; }
   .hero-scroll { margin-top: 32px; }
   .hero-object { width: min(100%, 440px); min-height: 430px; align-self: center; box-shadow: 12px 12px 0 rgba(5,10,15,.4); }
-  .hero-object .about-shield { width: 220px; }
   .activity-dock { margin-top: 24px; }
   .activity-dock .spotify-widget, .activity-dock .steam-widget { flex: 1 1 145px; width: auto; min-width: 0; }
   .experience-details--visual { display: block; }
@@ -327,10 +319,8 @@ body .section.section-terminal .section-heading > span { color: var(--copper); }
   .hero-eyebrow { font-size: .57rem; }
   .hero-title { font-size: clamp(4.1rem, 17vw, 5.6rem); }
   .hero-object { min-height: 380px; }
-  .hero-object .about-shield { width: 190px; }
   .hero-object__top, .hero-object__bottom { padding: 0 12px; font-size: .46rem; }
   .hero-actions { flex-direction: column; gap: 0; }
-  .about-badges::before { font-size: .54rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -339,7 +329,6 @@ body .section.section-terminal .section-heading > span { color: var(--copper); }
   .hero-eyebrow, .hero-title, .hero-intro, .hero-scroll, .hero-object,
   .hero-object::before, .skill-group,
   body[data-active-section="competences"] .skill-group,
-  .experience-slide:not([inert]) .experience-summary,
   .project-slide:not([inert]) .project-feature__copy,
   .project-slide:not([inert]) .project-visual { animation: none; }
   .hero-object { transform: none; transition: none; }
@@ -347,7 +336,6 @@ body .section.section-terminal .section-heading > span { color: var(--copper); }
 
 /* Studio rétro */
 .ambient-background { background: #100f19 radial-gradient(ellipse at 75% 34%,#27213f,transparent 58%); }
-.ambient-grid,.ambient-halo,.section::before,.about-media::after,.about-badges::before { display:none }
 .navbar,body:not([data-active-section="accueil"]) .navbar { background:#100f19ed; height:72px; }
 .navbar::after { content:""; position:absolute; bottom:-1px; left:0; width:100%; height:2px; background:var(--cyan); transform-origin:left; transform:scaleX(var(--progress,0)); }
 .nav-link,.nav-button { font:500 .84rem "DM Sans",sans-serif; letter-spacing:0; text-transform:none; color:#d5d1e2 }
@@ -387,8 +375,6 @@ body .content .section-hero.section { min-height:100svh; padding:92px 7vw 36px; 
 .workstation span { position:absolute; bottom:6%;right:9%; font:500 .76rem var(--mono); border:1px solid #ffffff40; background:#1b172be0; padding:8px 13px; border-radius:20px }
 .section-heading { color:#fff5e6; font-size:clamp(2.4rem,5vw,5rem); letter-spacing:-.06em }
 .about-media { max-width:300px; background:#322844; border-radius:18px; padding:0; overflow:hidden }
-.about-badges .about-shield { width:86px; grid-area:auto }
-.about-badges { gap:28px }
 .skills-header { display:block }
 .skill-group,.experience-track,.projects-track,.contact-info,.contact-form { background:#1c192b; border-radius:16px; box-shadow:none }
 .skill-group:hover,.experience-summary,.project-visual { background:#2a2340 }
@@ -421,12 +407,6 @@ body .content .section-hero.section { min-height:100svh; padding:92px 7vw 36px; 
 .contact-field input,.contact-field textarea { background:#100f19; padding:12px }
 .contact-field--message { flex:auto }
 .section .terminal-section { height:clamp(510px,82svh,900px) }
- .entered .hero-copy>* { animation:lift .72s cubic-bezier(.16,1,.3,1) backwards }
-.entered .hero-copy>:nth-child(2) { animation-delay:.08s }
-.entered .hero-copy>:nth-child(3) { animation-delay:.16s }
-.entered .hero-copy>:nth-child(4) { animation-delay:.23s }
-.entered .hero-copy>:nth-child(5) { animation-delay:.3s }
-.entered .workstation { animation:boot 1.15s cubic-bezier(.16,1,.3,1) backwards }
 @keyframes lift { from { opacity:0; transform:translateY(25px) } }
 @keyframes boot { from { opacity:0; transform:translateY(45px) scale(.86) rotate(4deg) } }
 @keyframes grid-run { to { background-position:0 32px } }

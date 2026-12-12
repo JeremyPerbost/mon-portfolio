@@ -1,3 +1,4 @@
+import AnimatedTitle from "./AnimatedTitle";
 import React, { useRef, useState } from "react";
 
 
@@ -32,7 +33,7 @@ export default function ExperienceGallery({ experiences }) {
   return (
     <div className="experience-gallery" role="region" aria-roledescription="carrousel" aria-label="Expériences professionnelles">
       <header className="experience-header">
-        <h2 className="section-heading">Expériences<span aria-hidden="true">.</span></h2>
+        <AnimatedTitle>Expériences</AnimatedTitle>
       </header>
 
       <div

@@ -78,8 +78,6 @@ body .app-shell .content .section-hero.section { overflow:hidden auto }
   .section .about { gap:3dvh }
   .section .about-media { max-width:min(45vw,23dvh); justify-self:center }
   .section .about-text { gap:12px }
-  .section .about-badges { padding-top:10px }
-  .section .about-badges .about-shield { width:55px }
   .section .section-body { line-height:1.5; font-size:1rem }
   .section .skills,.section .skill-groups { gap:10px }
   .section .skill-group { padding:10px 14px }

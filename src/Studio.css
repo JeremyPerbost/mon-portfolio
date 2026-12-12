@@ -117,27 +117,6 @@ body .content .section.section { border:0; overflow:clip }
 @supports (animation-timeline: view()) and (animation-range: entry-crossing 10% entry-crossing 50%) {
   @media (prefers-reduced-motion:no-preference) {
     .section { view-timeline-name:--chapter }
-    .section-heading,.about-media,.about-text,.skill-group,.experience-track,.projects-track,
-    .project-picker,.contact-info,.contact-form,.terminal-game {
-      animation-name:var(--arrival,chapter-rise);
-      animation-duration:auto;
-      animation-timing-function:linear;
-      animation-fill-mode:both;
-      animation-timeline:--chapter;
-      animation-range:entry-crossing var(--start,6%) entry-crossing var(--end,46%);
-    }
-    .section-heading { --arrival:type-in; --end:36% }
-    .about-media { --arrival:photo-in; --end:54% }
-    .about-text { --arrival:from-right; --end:50% }
-    .skill-group { --arrival:card-in; --start:14%; --end:49% }
-    .skill-group:nth-child(2) { --start:20%; --end:55% }
-    .skill-group:nth-child(3) { --start:26%; --end:61% }
-    .experience-track { --arrival:from-left; --start:15%; --end:57% }
-    .project-picker { --arrival:from-right; --start:12% }
-    .projects-track { --arrival:card-in; --start:24%; --end:65% }
-    .contact-info { --arrival:from-left; --start:14%; --end:52% }
-    .contact-form { --arrival:from-right; --start:19%; --end:57% }
-    .terminal-game { --arrival:crt-open; --start:12%; --end:52% }
     .computer-stage,.hero-copy,.sky,.section:not(.section-hero)>.section-content {
       animation-name:var(--departure,chapter-out);
       animation-duration:auto;
@@ -150,21 +129,10 @@ body .content .section.section { border:0; overflow:clip }
     .sky { --departure:stars-out; animation-range:exit-crossing 0% exit-crossing 100% }
     .section:focus-within .section-content:not(.hero), .section :focus-within:is(.contact-form,.terminal-game,.projects-track,.experience-track) { animation:none }
     @media(max-width:760px) {
-      .skill-group,.about-text,.contact-form,.projects-track,.experience-track,.terminal-game {
-        animation-timeline:view();
-        animation-range:entry-crossing 0% entry-crossing 34%;
-      }
       .computer-stage { animation-range:exit-crossing 40% exit-crossing 100% }
     }
   }
 }
-@keyframes chapter-rise { from { opacity:.15; translate:0 38px } }
-@keyframes type-in { from { clip-path:inset(0 100% 0 0); translate:0 18px } to { clip-path:inset(-12% -10% -18% -10%); translate:0 0 } }
-@keyframes photo-in { from { opacity:.25; transform:translateX(-12%) rotate(-7deg) scale(.88) } }
-@keyframes from-left { from { opacity:.25; translate:-7% 0 } }
-@keyframes from-right { from { opacity:.25; translate:7% 0 } }
-@keyframes card-in { from { opacity:.2; transform:perspective(900px) translateY(36px) rotateX(-12deg) scale(.96) } }
-@keyframes crt-open { from { clip-path:inset(49% 12% round 14px) } to { clip-path:inset(0 round 14px) } }
 @keyframes drift { to { translate:9% 12%; rotate:6deg; scale:.84; opacity:.2 } }
 @keyframes stars-out { to { translate:0 28% } }
 @keyframes chapter-out { to { opacity:.32; scale:.965; translate:0 24px } }

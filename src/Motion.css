@@ -1,0 +1,76 @@
+.cy-logo { position:relative; width:min(240px,36dvh,100%); aspect-ratio:16/9 }
+.cy-logo canvas,.cy-logo img { position:absolute; inset:0; width:100%; height:100%; object-fit:contain }
+.cy-logo canvas { opacity:0; filter:drop-shadow(0 8px 9px #0e102732); transition:opacity .32s }
+.cy-logo canvas.ready { opacity:1 }
+.cy-logo canvas.ready + img { display:none }
+.cy-logo img { background:#fff; border-radius:10px }
+.section-heading > .lettering { color:inherit }
+.lettering > span,.title-dot,.hero-title__period { display:inline-block }
+.section-heading .lettering { white-space:nowrap }
+@media(max-width:760px) {
+  .cy-logo { width:min(42vw,22dvh) }
+  .section .about-text { min-width:0 }
+}
+@media(prefers-reduced-motion:no-preference) {
+  .section { --step:24px; --tilt:9deg; --ease:cubic-bezier(.19,.85,.26,1) }
+  .section[data-direction="up"] { --step:-24px; --tilt:-9deg }
+  .on-stage .lettering > span {
+    animation:glyph .57s var(--ease) backwards;
+    animation-delay:calc(var(--order) * 26ms);
+  }
+  .on-stage .hero-title > span:nth-child(2) .lettering > span {
+    animation-delay:calc(100ms + var(--order) * 26ms);
+  }
+  .on-stage :is(.title-dot,.hero-title__period) { animation:dot-in .48s .42s backwards }
+  .on-stage .section-heading::before { transform-origin:left; animation:bar-in .48s var(--ease) backwards }
+  .on-stage :is(.hero-eyebrow,.lead,.hero-actions,.activity-dock,.section-body,.cy-logo,
+    .experience-slide:not([inert]) .experience-date,.experience-slide:not([inert]) .experience-details__copy,
+    .project-slide:not([inert]) .project-tagline,.project-slide:not([inert]) .project-stack,
+    .project-picker,.project-select,.contact-pitch,.contact-field,.contact-submit,.contact-links,.skill-item) {
+    animation:line-in .58s var(--ease) backwards;
+    animation-delay:var(--delay,130ms);
+  }
+  .hero-eyebrow { --delay:0ms }
+  .lead,.section-body,.contact-links,.project-stack { --delay:215ms }
+  .hero-actions,.cy-logo,.contact-submit { --delay:320ms }
+  .activity-dock { --delay:395ms }
+  .on-stage .workstation { animation:boot .94s var(--ease) backwards }
+  .on-stage .about-media { animation:portrait-open .76s var(--ease) backwards }
+  .on-stage .about-media img { animation:photo-focus 1.12s var(--ease) backwards }
+  .on-stage .skill-group { animation:panel-in .61s var(--ease) backwards }
+  .on-stage .skill-group:nth-child(2),.contact-field:nth-child(2) { animation-delay:.16s; --delay:180ms }
+  .on-stage .skill-group:nth-child(3),.contact-field--message { animation-delay:.24s; --delay:250ms }
+  .on-stage .skill-item { --delay:calc(.18s + var(--order) * 33ms) }
+  .on-stage .skill-item img { animation:icon-in .52s var(--delay) var(--ease) backwards }
+  .on-stage :is(.experience-slide,.project-slide):not([inert]) h3 {
+    animation:line-in .6s .07s var(--ease) backwards;
+  }
+  .on-stage .experience-slide:not([inert]) img,
+  .on-stage .project-slide:not([inert]) .project-visual > * {
+    animation:visual-in .78s var(--ease) backwards;
+  }
+  .on-stage .project-slide:not([inert]) .retro-art__flag { transform-origin:bottom; animation:bar-in .6s .23s var(--ease) backwards }
+  .on-stage .project-slide:not([inert]) .retro-art__ball { animation:roll .85s .25s var(--ease) backwards }
+  .on-stage :is(.project-link,.experience-more,.project-arrows,.experience-arrows) { animation:line-in .5s .24s var(--ease) backwards }
+  .on-stage .contact-info { animation:panel-in .64s var(--ease) backwards }
+  .on-stage .contact-form { animation:panel-in .64s .09s var(--ease) backwards }
+  .on-stage .terminal-game { animation:power-on .65s var(--ease) backwards }
+  .on-stage details[open] p { animation:line-in .36s var(--ease) backwards }
+  .section :is(.project-visual img,.contact-link img,.action-link span) { transition:scale .35s var(--ease) }
+  .section :is(.project-visual:hover img,.contact-link:hover img,.action-link:hover span) { scale:1.07 }
+}
+@keyframes glyph {
+  from { opacity:0; transform:translateY(var(--step)) rotate(var(--tilt)) scale(.82) }
+  70% { opacity:1; transform:translateY(-2px) }
+  to { transform:none }
+}
+@keyframes dot-in { from { opacity:0; transform:scale(.1) } 60% { transform:scale(1.38) } }
+@keyframes bar-in { from { transform:scale(.05); opacity:0 } }
+@keyframes line-in { from { opacity:0; translate:0 var(--step) } }
+@keyframes panel-in { from { opacity:.15; transform:perspective(900px) translateY(var(--step)) rotateX(var(--tilt)) scale(.96) } }
+@keyframes portrait-open { from { clip-path:inset(0 96% 0 0 round 8px) } to { clip-path:inset(-24px round 8px) } }
+@keyframes photo-focus { from { transform:scale(1.15); filter:grayscale(1) } }
+@keyframes icon-in { from { opacity:.2; transform:scale(.5) rotate(-25deg) } }
+@keyframes visual-in { from { opacity:.2; transform:scale(.88) translateY(var(--step)) rotate(-3deg) } }
+@keyframes roll { from { opacity:0; translate:-85px -30px } 65% { translate:-15px 0 } 80% { translate:-7px -5px } }
+@keyframes power-on { 0% { clip-path:inset(49.8% 48%) } 38% { clip-path:inset(49% 1%) } 100% { clip-path:inset(0) } }

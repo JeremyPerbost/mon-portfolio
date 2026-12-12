@@ -1097,19 +1097,6 @@ body .section.section-projects {
   gap: 12px;
 }
 
-.about-badges {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.about-badges img {
-  height: 48px;
-  width: auto;
-  object-fit: contain;
-  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.35));
-}
-
 .contact {
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
@@ -1408,7 +1395,6 @@ body .section.section-terminal::after {
 
   .about-media { grid-area: media; max-width: 230px; }
   .about-text { grid-area: text; }
-  .about-shield { grid-area: shield; }
 
   .about-text {
     text-align: left;

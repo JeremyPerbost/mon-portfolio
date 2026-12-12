@@ -1,3 +1,4 @@
+import AnimatedTitle from "./AnimatedTitle";
 import React, { useRef, useState } from "react";
 import ProjectArtifact from "./ProjectArtifact";
 
@@ -27,7 +28,7 @@ export default function ProjectGallery({ projects }) {
     <div className="project-gallery" role="region" aria-roledescription="carrousel" aria-label="Mes projets">
       <header className="projects-header">
         <div>
-          <h2 className="section-heading">Mes projets<span aria-hidden="true">.</span></h2>
+          <AnimatedTitle>Mes projets</AnimatedTitle>
         </div>
       </header>
 
