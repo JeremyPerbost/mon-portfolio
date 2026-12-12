@@ -6,6 +6,7 @@ import InteractiveBackground from "./components/InteractiveBackground";
 import './App.css';
 import './ArtDirection.css';
 import './Studio.css';
+import './Paging.css';
 
 function App() {
   const [scheme, setScheme] = useState(document.documentElement.dataset.scheme || "dark");

@@ -31,6 +31,10 @@ export default function ProjectGallery({ projects }) {
         </div>
       </header>
 
+      <select className="project-select" aria-label="Choisir un projet" value={active}
+        onChange={event => goTo(Number(event.target.value), true)}>
+        {projects.map((project, index) => <option key={project.href} value={index}>{project.title}</option>)}
+      </select>
       <div className="project-picker">
         {projects.map((project, index) => (
           <button key={project.href} type="button" aria-pressed={active === index} onClick={() => goTo(index, true)}>

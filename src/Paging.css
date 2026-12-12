@@ -1,0 +1,127 @@
+/* Every page has the exact size of the scrollport, including its header. */
+.app-shell .content {
+  scroll-snap-type:y mandatory;
+  -webkit-scroll-snap-type:y mandatory;
+  overscroll-behavior-y:contain;
+  overflow-anchor:none;
+}
+body .app-shell .content .section.section {
+  height:100%;
+  min-height:100%;
+  max-height:100%;
+  padding:calc(72px + clamp(12px,3dvh,38px)) 7vw clamp(12px,3dvh,38px);
+  scroll-snap-align:start;
+  scroll-snap-stop:always;
+  align-items:safe center;
+  overflow-x:clip;
+  overflow-y:auto;
+  scrollbar-width:thin;
+}
+body .app-shell .content .section-hero.section { overflow:hidden auto }
+.section .section-content { flex-shrink:0 }
+.section .section-heading { font-size:clamp(2rem,min(4.6vw,7.2dvh),5rem); margin:0; padding-top:18px }
+.section .hero-title { font-size:min(9vw,15dvh,9rem); margin:3dvh 0 }
+.section .hero-actions { margin:3dvh 0 }
+.section .workstation { width:min(110%,calc(98dvh - 94px)); margin:auto }
+.section .about-media { max-width:min(330px,49dvh) }
+.section .terminal-section { height:100% }
+.section .terminal-game__start { top:min(calc(50% + 80px),calc(100% - 28px)) }
+.project-select { display:none }
+.project-gallery,.experience-gallery { gap:clamp(10px,2dvh,22px) }
+.project-visual { min-height:0; padding:2dvh 22px }
+.project-visual img { max-height: min(34dvh,330px) }
+.project-artifact { min-height:0; height:min(34dvh,350px) }
+.project-feature__copy,.experience-details,.experience-summary { padding:clamp(18px,3.3dvh,42px) }
+.project-feature h3 { font-size:clamp(1.6rem,min(3vw,4.6dvh),3.25rem) }
+.retro-art__green { height:clamp(68px,12dvh,124px); margin:1.5dvh 0 }
+.retro-art__flag { height:75% }
+.retro-art__ball { top:85% }
+.retro-art strong { font-size:min(5vw,7dvh) }
+.retro-art__subtitle { margin:1.3dvh 0 2dvh }
+.project-stack,.project-details { margin-bottom:8px }
+.section .contact-grid { grid-template-rows:auto }
+.section .contact-pitch { margin:3dvh 0; font-size:clamp(1.6rem,min(3vw,5dvh),3rem) }
+.section .contact-info,.section .contact-form { padding:clamp(18px,3dvh,36px) }
+.section .contact-form { gap:2dvh }
+.section .contact-links { padding-top:2dvh }
+.section .contact-field textarea { height:clamp(84px,16dvh,164px); min-height:70px }
+@media(max-height:760px),(max-width:980px) {
+  .project-picker { display:none }
+  .project-select { display:block; padding:8px 12px; font:500 .9rem "DM Sans",sans-serif; color:var(--text); background:var(--surface); border:1px solid var(--edge); border-radius:8px; width:100%; min-width:0 }
+  .project-gallery,.experience-gallery { gap:10px }
+  .project-visual { padding:12px }
+  .project-category,.project-feature h3,.project-tagline { margin-bottom:7px }
+  .project-arrows button,.experience-arrows button { width:40px;height:40px }
+  .section .contact-form,.section .contact-info { padding:16px }
+  .section .contact-links { margin:0 }
+}
+@media(max-width:860px) {
+  body .app-shell .content .section.section { padding:88px 5vw 16px }
+  .section .contact-grid { grid-template-columns:1fr; gap:10px }
+  .section .contact-pitch,.section .contact-availability { display:none }
+  .section .contact-links { padding-top:10px; gap:6px }
+  .section .contact-link { flex:1 1 0; padding:8px 5px; gap:4px; font-size:.72rem }
+  .section .contact-link b { display:none }
+  .section .contact-form__row { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px }
+  .section .contact-field input,.section .contact-field textarea { font-size:1rem; padding:8px }
+  .section .contact-field textarea { height:12dvh }
+  .section .contact-form,.section .contact-info { padding:12px }
+  .section .contact-submit { min-height:40px; padding:9px 14px }
+}
+@media(max-width:760px) {
+  .section .section-heading { font-size:clamp(1.75rem,8vw,2.7rem); padding-top:14px }
+  .section-content.hero { gap:10px }
+  .section .hero-title { font-size:min(16vw,8dvh); margin:1.8dvh 0 }
+  .section .hero-actions { margin:1.5dvh 0 }
+  .section .workstation { width:min(98%,43dvh) }
+  .section .lead { font-size:.95rem; line-height:1.4 }
+  .section .about { gap:3dvh }
+  .section .about-media { max-width:min(45vw,23dvh); justify-self:center }
+  .section .about-text { gap:12px }
+  .section .about-badges { padding-top:10px }
+  .section .about-badges .about-shield { width:55px }
+  .section .section-body { line-height:1.5; font-size:1rem }
+  .section .skills,.section .skill-groups { gap:10px }
+  .section .skill-group { padding:10px 14px }
+  .section .skill-group__heading { padding-bottom:6px; margin-bottom:4px }
+  .section .skill-group__heading h3 { font-size:1rem }
+  .section .skill-item { padding:clamp(2px,.55dvh,6px) 0; font-size:.79rem }
+  .section .skill-item img { width:17px; height:17px }
+  .section .project-visual { min-height:0; padding:10px }
+  .section .project-visual img,.section .project-artifact { max-height:20dvh; min-height:0; height:20dvh }
+  .section .project-type-art { gap:6px }
+  .section .project-type-art strong { font-size:3rem }
+  .section .retro-art__green { height:6dvh; margin:0 }
+  .section .retro-art strong { font-size:1.65rem }
+  .section .retro-art__subtitle { margin:5px 0 }
+  .section .project-feature__copy { padding:14px }
+  .section .project-category { font-size:.62rem }
+  .section .project-tagline { font-size:.88rem; line-height:1.35 }
+  .section .project-stack { gap:4px }
+  .section .project-stack li { font-size:.65rem; padding:4px }
+  .section .project-feature h3 { font-size:1.48rem }
+  .section .experience-details__copy { gap:10px }
+}
+@media(max-height:640px) {
+  .section .section-heading { font-size:1.75rem; padding-top:0 }
+  .section-heading::before { display:none }
+  .section .hero-title { font-size:min(12vw,10dvh); margin:10px 0 }
+  .section .hero-actions { margin:10px 0 }
+  .section .workstation { width:min(100%,60dvh) }
+  .section .skill-group { padding:8px 12px }
+  .section .skill-item { padding:2px 0 }
+  .section .contact-form { gap:8px }
+  .section .contact-field { gap:4px }
+  .section .contact-field textarea { height:70px }
+  .section .project-stack,.section .retro-art__green,.section .project-type-art span { display:none }
+}
+@media(max-height:640px) and (max-width:760px) and (orientation:portrait) {
+  .section .workstation { width:28dvh }
+}
+@media(max-height:540px) and (orientation:landscape) {
+  .section .hero,.section .about,.section .project-feature,.section .experience-card,.section .contact-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px }
+  .section .skill-groups { grid-template-columns:repeat(3,minmax(0,1fr)) }
+  .section .project-visual { order:1 }
+  .section .about-media { max-width:32dvh }
+  .section .contact-form__row { grid-template-columns:repeat(2,minmax(0,1fr)) }
+}

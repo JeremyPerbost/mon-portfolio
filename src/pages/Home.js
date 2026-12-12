@@ -6,6 +6,7 @@ import SpotifyWidget from "../components/SpotifyWidget";
 import SteamWidget from "../components/SteamWidget";
 import TerminalGame from "../games/terminal/TerminalGame";
 import emailjs from "@emailjs/browser";
+import sectionPaging from "./sectionPaging";
 import Workstation from "../components/Workstation";
 
 const skills = [
@@ -162,6 +163,7 @@ function Home({ scheme, toggleScheme }) {
   useEffect(() => {
     const scroller = document.querySelector(".content");
     const sections = [...scroller.querySelectorAll("section[data-theme-section]")];
+    const stopPaging = sectionPaging(scroller, sections);
     const links = [...document.querySelectorAll(".nav-link")];
     const update = () => {
       const current = sections.filter(section => section.getBoundingClientRect().top <= scroller.clientHeight * .45).pop() || sections[0];
@@ -179,6 +181,7 @@ function Home({ scheme, toggleScheme }) {
     window.addEventListener("resize", update);
     return () => {
 
+      stopPaging();
       scroller.removeEventListener("scroll", update);
       window.removeEventListener("resize", update);
       delete document.body.dataset.activeSection;
