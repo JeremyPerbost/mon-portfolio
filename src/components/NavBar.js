@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 
-function NavBar({ brand = "", links = [] }) {
+function NavBar({ brand = "", links = [], scheme, toggleScheme }) {
   const [openDropdown, setOpenDropdown] = useState(null);
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -19,6 +19,13 @@ function NavBar({ brand = "", links = [] }) {
         <span className="nav-brand__mark">JP<span>.</span></span>
         <span className="nav-brand__name">{brand}</span>
       </a>
+      <button type="button" className="scheme-toggle" onClick={toggleScheme}
+        aria-label={scheme === "dark" ? "Activer le mode clair" : "Activer le mode sombre"}>
+        <svg key={scheme} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+          {scheme === "dark" ? <><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></> : <path d="M21 14A9 9 0 0 1 10 3a9 9 0 1 0 11 11Z"/>}
+        </svg>
+        {scheme === "dark" ? "Clair" : "Sombre"}
+      </button>
       <button
         className="nav-menu-toggle"
         type="button"

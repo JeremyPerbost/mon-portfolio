@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import * as T from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 
@@ -38,9 +38,9 @@ function landscape(ctx, t, night) {
   for(let y=0;y<180;y+=3) rect("#14093430",0,y,240,1);
 }
 
-export default function Workstation() {
+export default function Workstation({ night, toggleScheme }) {
   const ref = useRef(null);
-  const [night,setNight] = useState(false);
+
   useEffect(()=>{
     const canvas=ref.current;
     const motion=window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -51,7 +51,7 @@ export default function Workstation() {
     let renderer;
     try { renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true}); }
     catch {
-      landscape(ctx,0,false);
+      landscape(ctx,0,canvas.dataset.night==="true");
       canvas.style.background="center / 80% auto no-repeat url("+display.toDataURL()+")";
       canvas.parentElement.disabled=true;
       return;
@@ -154,8 +154,8 @@ export default function Workstation() {
       renderer.dispose();
     };
   },[]);
-  return <button type="button" className="workstation" aria-label="Mode nuit de l’écran rétro" aria-pressed={night} onClick={()=>setNight(!night)}>
+  return <button type="button" className="workstation" aria-label="Mode sombre du site" aria-pressed={night} onClick={toggleScheme}>
     <canvas ref={ref} data-night={night} />
-    <span>{night?"☀  Jour":"☾  Nuit"}</span>
+
   </button>;
 }

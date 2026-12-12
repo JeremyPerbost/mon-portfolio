@@ -176,9 +176,6 @@ body .section.section-terminal .section-heading > span { color: var(--copper); }
 .skill-group:nth-child(2) { border-top-color: var(--cyan); }
 .skill-group { transition: transform .35s ease, border-color .35s ease, background .35s ease; }
 .skill-group:hover { transform: translateY(-5px); border-color: rgba(116, 212, 201, .36); background: #252139; }
-body[data-active-section="competences"] .skill-group { animation: art-fade .75s both; }
-body[data-active-section="competences"] .skill-group:nth-child(2) { animation-delay: .1s; }
-body[data-active-section="competences"] .skill-group:nth-child(3) { animation-delay: .2s; }
 .skill-group__heading { display: flex; align-items: baseline; gap: 12px; padding-bottom: 17px; margin-bottom: 10px; border-bottom: 1px solid var(--line); }
 .skill-group__heading span { color: var(--copper); font: 500 .62rem var(--mono); }
 .skill-group__heading h3 { margin: 0; font: 600 clamp(1.16rem, 1.5vw, 1.55rem) var(--display); letter-spacing: -.04em; }
@@ -214,13 +211,13 @@ body[data-active-section="competences"] .skill-group:nth-child(3) { animation-de
 .experience-more summary::-webkit-details-marker, .project-details summary::-webkit-details-marker { display: none; }
 .experience-more p, .project-details p { max-width: 56ch; margin: 8px 0 14px; }
 .experience-more a { color: var(--copper); }
-body[data-active-section="experiences"] .experience-slide:not([inert]) .experience-summary,
-body[data-active-section="projets"] .project-slide:not([inert]) .project-feature__copy { animation: slide-in .4s backwards; }
+.experience-slide:not([inert]) .experience-summary,
+.project-slide:not([inert]) .project-feature__copy { animation: slide-in .4s backwards; }
 .experience-tools li, .project-stack li { border-radius: 2px; border: 1px solid var(--line); background: rgba(116, 212, 201, .035); color: #adc3c3; font-family: var(--mono); }
 .experience-arrows button, .project-arrows button { border-radius: 2px; border-color: var(--line); background: #10242c; color: var(--paper); }
 .experience-arrows button:hover:not(:disabled), .project-arrows button:hover:not(:disabled) { background: var(--cyan); color: var(--ink); }
 .project-visual { padding: 20px; background: #102731; border-color: var(--line); }
-body[data-active-section="projets"] .project-slide:not([inert]) .project-visual { animation: slide-in .46s backwards; }
+.project-slide:not([inert]) .project-visual { animation: slide-in .46s backwards; }
 .project-type-art { color: var(--cyan); }
 .project-feature__copy { padding: clamp(20px, 2.4vw, 36px); }
 .project-category { margin-bottom: 10px; }
@@ -342,9 +339,9 @@ body[data-active-section="projets"] .project-slide:not([inert]) .project-visual 
   .hero-eyebrow, .hero-title, .hero-intro, .hero-scroll, .hero-object,
   .hero-object::before, .skill-group,
   body[data-active-section="competences"] .skill-group,
-  body[data-active-section="experiences"] .experience-slide:not([inert]) .experience-summary,
-  body[data-active-section="projets"] .project-slide:not([inert]) .project-feature__copy,
-  body[data-active-section="projets"] .project-slide:not([inert]) .project-visual { animation: none; }
+  .experience-slide:not([inert]) .experience-summary,
+  .project-slide:not([inert]) .project-feature__copy,
+  .project-slide:not([inert]) .project-visual { animation: none; }
   .hero-object { transform: none; transition: none; }
 }
 
@@ -424,13 +421,12 @@ body .content .section-hero.section { min-height:100svh; padding:92px 7vw 36px; 
 .contact-field input,.contact-field textarea { background:#100f19; padding:12px }
 .contact-field--message { flex:auto }
 .section .terminal-section { height:clamp(510px,82svh,900px) }
-.entered .section-heading,.entered .hero-copy>* { animation:lift .72s cubic-bezier(.16,1,.3,1) backwards }
+ .entered .hero-copy>* { animation:lift .72s cubic-bezier(.16,1,.3,1) backwards }
 .entered .hero-copy>:nth-child(2) { animation-delay:.08s }
 .entered .hero-copy>:nth-child(3) { animation-delay:.16s }
 .entered .hero-copy>:nth-child(4) { animation-delay:.23s }
 .entered .hero-copy>:nth-child(5) { animation-delay:.3s }
 .entered .workstation { animation:boot 1.15s cubic-bezier(.16,1,.3,1) backwards }
-.entered .about-media,.entered .contact-form,.entered .experience-track,.entered .projects-track { animation:lift .85s .1s backwards }
 @keyframes lift { from { opacity:0; transform:translateY(25px) } }
 @keyframes boot { from { opacity:0; transform:translateY(45px) scale(.86) rotate(4deg) } }
 @keyframes grid-run { to { background-position:0 32px } }

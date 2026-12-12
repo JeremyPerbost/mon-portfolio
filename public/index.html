@@ -4,7 +4,13 @@
     <meta charset="utf-8" />
     <link rel="icon" type="image/svg+xml" href="%PUBLIC_URL%/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#081119" />
+    <meta name="theme-color" content="#100f19" />
+    <script>
+      let scheme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      try { scheme = localStorage.getItem("jp-scheme") || scheme; } catch {}
+      document.documentElement.dataset.scheme = scheme;
+      document.documentElement.style.backgroundColor = scheme === "light" ? "#fff6e8" : "#100f19";
+    </script>
     <meta
       name="description"
       content="Portfolio de Jérémy Perbost, étudiant ingénieur en informatique à CY Tech. Projets en systèmes, développement logiciel et cybersécurité."

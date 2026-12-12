@@ -154,7 +154,7 @@ const experiences = [
   },
 ];
 
-function Home() {
+function Home({ scheme, toggleScheme }) {
 
   const [formData, setFormData] = useState({ name: "", email: "", message: "" });
   const [sending, setSending] = useState(false);
@@ -172,20 +172,13 @@ function Home() {
       }
       scroller.parentElement.style.setProperty("--progress", scroller.scrollTop / Math.max(1, scroller.scrollHeight - scroller.clientHeight));
     };
-    const observer = new IntersectionObserver(entries => entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add("entered");
-        observer.unobserve(entry.target);
-      }
-    }), { root: scroller, threshold: .04 });
-    sections.forEach(section => observer.observe(section));
     const target = sections.find(section => "#" + section.id === window.location.hash);
     if (target) scroller.scrollTo({top: target.offsetTop, behavior: "instant"});
     update();
     scroller.addEventListener("scroll", update, { passive: true });
     window.addEventListener("resize", update);
     return () => {
-      observer.disconnect();
+
       scroller.removeEventListener("scroll", update);
       window.removeEventListener("resize", update);
       delete document.body.dataset.activeSection;
@@ -227,23 +220,26 @@ function Home() {
     <>
       <section
         id="accueil"
-        className="section section-hero"
+        className="section section-hero entered"
         data-theme-section="hero"
         data-index="01"
         data-label="INTRODUCTION"
       >
+        <div className="sky" aria-hidden="true">
+          {Array.from({ length: 28 }, (_, i) => <i key={i} style={{left: (i * 37 % 98) + "%", top: (i * 73 % 89) + "%", animationDelay: -i * .37 + "s"}} />)}
+        </div>
         <div className="section-content hero">
           <div className="hero-copy">
             <p className="eyebrow hero-eyebrow"><span className="status-dot" /> Étudiant ingénieur à CY Tech</p>
             <h1 className="hero-title">Jérémy <span>Perbost<span className="hero-title__period">.</span></span></h1>
-            <p className="lead">Je démonte des jeux rétro, j’analyse des réseaux et je développe mes propres jeux.</p>
+            <p className="lead">J’explore le code des jeux rétro, j’analyse les réseaux et je crée des jeux vidéo.</p>
             <div className="hero-actions">
               <a className="action-link action-link--primary" href="#projets">Mes projets <span aria-hidden="true">↓</span></a>
               <a className="action-link" href="#terminal">Jouer à Terminal <span aria-hidden="true">↗</span></a>
             </div>
             <div className="activity-dock" aria-label="Activité en direct"><SpotifyWidget /><SteamWidget /></div>
           </div>
-          <Workstation />
+          <div className="computer-stage"><Workstation night={scheme === "dark"} toggleScheme={toggleScheme} /></div>
         </div>
       </section>
 

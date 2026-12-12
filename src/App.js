@@ -1,12 +1,33 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 import Home from "./pages/Home";
 import NavBar from "./components/NavBar";
 import InteractiveBackground from "./components/InteractiveBackground";
 import './App.css';
 import './ArtDirection.css';
+import './Studio.css';
 
 function App() {
+  const [scheme, setScheme] = useState(document.documentElement.dataset.scheme || "dark");
+  useEffect(() => {
+    document.documentElement.dataset.scheme = scheme;
+    const background = scheme === "light" ? "#fff6e8" : "#100f19";
+    document.documentElement.style.backgroundColor = background;
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", background);
+  }, [scheme]);
+
+  function toggleScheme() {
+    const next = scheme === "dark" ? "light" : "dark";
+    const apply = () => {
+      document.documentElement.dataset.scheme = next;
+      setScheme(next);
+      try { localStorage.setItem("jp-scheme", next); } catch {}
+    };
+    if (document.startViewTransition && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      document.startViewTransition(apply);
+    } else apply();
+  }
+
   const navLinks = [
     { href: "#accueil", label: "Accueil" },
     { href: "#about", label: "À propos" },
@@ -38,11 +59,11 @@ function App() {
     <Router>
       <div className="app-shell">
         <InteractiveBackground />
-        <NavBar brand="Jérémy Perbost" links={navLinks} />
+        <NavBar scheme={scheme} toggleScheme={toggleScheme} brand="Jérémy Perbost" links={navLinks} />
 
         <main className="content">
           <Routes>
-            <Route path="/" element={<Home />} />
+            <Route path="/" element={<Home scheme={scheme} toggleScheme={toggleScheme} />} />
           </Routes>
         </main>
 
