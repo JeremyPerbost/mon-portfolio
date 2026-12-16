@@ -14,6 +14,11 @@
 @media(prefers-reduced-motion:no-preference) {
   .section { --step:24px; --tilt:9deg; --ease:cubic-bezier(.19,.85,.26,1) }
   .section[data-direction="up"] { --step:-24px; --tilt:-9deg }
+  /* Keep the finished artwork out of view until the incoming section takes over. */
+  .section:not(.on-stage) :is(.hero-title,.section-heading,.portrait-frame) {
+    opacity:0;
+    transition:opacity .15s ease-out;
+  }
   .lettering .glyph { position:relative }
   .on-stage .glyph {
     --decode-start:calc(var(--order) * 49ms + var(--word-delay, 0ms));
