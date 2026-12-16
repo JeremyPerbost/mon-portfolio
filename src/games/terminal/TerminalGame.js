@@ -1,3 +1,4 @@
+import Decode from "../../components/Decode";
 import { useEffect, useRef, useState } from "react";
 import { createTerminalGame, drawTerminalGame, INITIAL_PLAYER_LIVES, TERMINAL_HEIGHT, TERMINAL_WIDTH, updateTerminalGame } from "./terminalEngine";
 import { loadTerminalAssets } from "./terminalAssets";
@@ -128,7 +129,7 @@ export default function TerminalGame() {
   return (
     <div className="terminal-game">
       <div className="terminal-game__bar">
-        <span>TERMINAL</span><span>SCORE {hud.score}</span><span>VIES {"■".repeat(hud.lives)}</span><span>DISTANCE {hud.distance}</span>
+        <span><Decode>TERMINAL</Decode></span><span><Decode>SCORE</Decode> {hud.score}</span><span><Decode>VIES</Decode> {"■".repeat(hud.lives)}</span><span><Decode>DISTANCE</Decode> {hud.distance}</span>
       </div>
       <div className="terminal-game__screen" ref={screenRef}>
         <canvas
@@ -147,12 +148,12 @@ export default function TerminalGame() {
         />
         {!running && (
           <button type="button" className="terminal-game__start" onClick={start} disabled={!ready}>
-            {ready ? (gameRef.current.gameOver ? "RECOMMENCER" : "COMMENCER") : "CHARGEMENT"}
+            <Decode>{ready ? (gameRef.current.gameOver ? "RECOMMENCER" : "COMMENCER") : "CHARGEMENT"}</Decode>
           </button>
         )}
       </div>
       <div className="terminal-game__footer">
-        <span>FLÈCHES / ZQSD</span>
+        <span><Decode>FLÈCHES / ZQSD</Decode></span>
         <div className="terminal-game__pad" aria-label="Contrôles tactiles">
           {[["↑", "up"], ["←", "left"], ["↓", "down"], ["→", "right"]].map(([label, direction]) => (
             <button
@@ -172,9 +173,9 @@ export default function TerminalGame() {
             onPointerUp={() => { shootRef.current = false; }}
             onPointerCancel={() => { shootRef.current = false; }}
             onPointerLeave={() => { shootRef.current = false; }}
-          >TIR</button>
+          ><Decode>TIR</Decode></button>
         </div>
-        <span>ESPACE / CLIC POUR TIRER</span>
+        <span><Decode>ESPACE / CLIC POUR TIRER</Decode></span>
       </div>
     </div>
   );

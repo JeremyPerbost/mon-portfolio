@@ -1,3 +1,4 @@
+import Decode from "../components/Decode";
 import PixelPortrait from "../components/PixelPortrait";
 import React, { useEffect, useState } from "react";
 import ProjectGallery from "../components/ProjectGallery";
@@ -230,20 +231,18 @@ function Home({ scheme, toggleScheme }) {
         id="accueil"
         className="section section-hero"
         data-theme-section="hero"
-        data-index="01"
-        data-label="INTRODUCTION"
       >
         <div className="sky" aria-hidden="true">
           {Array.from({ length: 28 }, (_, i) => <i key={i} style={{left: (i * 37 % 98) + "%", top: (i * 73 % 89) + "%", animationDelay: -i * .37 + "s"}} />)}
         </div>
         <div className="section-content hero">
           <div className="hero-copy">
-            <p className="eyebrow hero-eyebrow"><span className="status-dot" /> Étudiant ingénieur à CY Tech</p>
+            <p className="eyebrow hero-eyebrow"><span className="status-dot" /> <Decode>Étudiant ingénieur à CY Tech</Decode></p>
             <h1 className="hero-title" aria-label="Jérémy Perbost"><Lettering text="Jérémy" /><span><Lettering text="Perbost" /><span className="hero-title__period">.</span></span></h1>
-            <p className="lead">J’explore le code des jeux rétro, j’analyse les réseaux et je crée des jeux vidéo.</p>
+            <p className="lead"><Decode>J’explore le code des jeux rétro, j’analyse les réseaux et je crée des jeux vidéo.</Decode></p>
             <div className="hero-actions">
-              <a className="action-link action-link--primary" href="#projets">Mes projets <span aria-hidden="true">↓</span></a>
-              <a className="action-link" href="#terminal">Jouer à Terminal <span aria-hidden="true">↗</span></a>
+              <a className="action-link action-link--primary" href="#projets"><Decode>Mes projets</Decode> <span aria-hidden="true">↓</span></a>
+              <a className="action-link" href="#terminal"><Decode>Jouer à Terminal</Decode> <span aria-hidden="true">↗</span></a>
             </div>
             <div className="activity-dock" aria-label="Activité en direct"><SpotifyWidget /><SteamWidget /></div>
           </div>
@@ -255,15 +254,13 @@ function Home({ scheme, toggleScheme }) {
         id="about"
         className="section section-about"
         data-theme-section="about"
-        data-index="02"
-        data-label="PROFIL"
       >
         <div className="section-content about">
           <PixelPortrait />
           <div className="about-text">
             <AnimatedTitle>À propos</AnimatedTitle>
             <p className="section-body">
-              Ce qui m’intéresse en cybersécurité, c’est de comprendre ce qui se passe sous la surface, du code assembleur d’une Mega Drive au trafic réseau d’un téléphone Android.
+              <Decode>Ce qui m’intéresse en cybersécurité, c’est de comprendre ce qui se passe sous la surface, du code assembleur d’une Mega Drive au trafic réseau d’un téléphone Android.</Decode>
             </p>
 
             <CyTechLogo scheme={scheme} />
@@ -275,8 +272,6 @@ function Home({ scheme, toggleScheme }) {
         id="competences"
         className="section section-skills"
         data-theme-section="skills"
-        data-index="03"
-        data-label="SAVOIR-FAIRE"
       >
         <div className="section-content skills">
           <div className="skills-header">
@@ -286,12 +281,12 @@ function Home({ scheme, toggleScheme }) {
           <div className="skill-groups">
             {skillGroups.map((group, index) => (
               <div className="skill-group" key={group.title}>
-                <div className="skill-group__heading"><span>0{index + 1}</span><h3>{group.title}</h3></div>
+                <div className="skill-group__heading"><span><Decode>{String(index + 1).padStart(2, "0")}</Decode></span><h3><Decode>{group.title}</Decode></h3></div>
                 <div className="skill-group__items">
                   {group.items.map((skill) => (
                     <div className="skill-item" style={{"--order": group.items.indexOf(skill) + index * 2}} key={skill.alt}>
                       <img src={skill.src} alt="" loading="lazy" />
-                      <span>{skill.alt}</span>
+                      <span><Decode>{skill.alt}</Decode></span>
                     </div>
                   ))}
                 </div>
@@ -305,8 +300,6 @@ function Home({ scheme, toggleScheme }) {
         id="experiences"
         className="section section-experiences"
         data-theme-section="experiences"
-        data-index="04"
-        data-label="PARCOURS"
       >
         <div className="section-content experiences">
           <ExperienceGallery experiences={experiences} />
@@ -317,8 +310,6 @@ function Home({ scheme, toggleScheme }) {
         id="projets"
         className="section section-projects"
         data-theme-section="projects"
-        data-index="05"
-        data-label="SÉLECTION"
       >
         <div className="section-content projects">
           <ProjectGallery projects={projects} />
@@ -329,8 +320,6 @@ function Home({ scheme, toggleScheme }) {
         id="contact"
         className="section section-contact"
         data-theme-section="contact"
-        data-index="06"
-        data-label="ÉCHANGEONS"
       >
         <div className="section-content contact">
           <div className="contact-header">
@@ -339,25 +328,25 @@ function Home({ scheme, toggleScheme }) {
 
           <div className="contact-grid">
             <aside className="contact-info">
-              <div className="contact-availability"><i aria-hidden="true" />Disponible pour échanger</div>
-              <p className="contact-pitch">Une idée, une opportunité<br />ou un projet&nbsp;?</p>
+              <div className="contact-availability"><i aria-hidden="true" /><Decode>Disponible pour échanger</Decode></div>
+              <p className="contact-pitch"><Decode>Une idée, une opportunité</Decode><br /><Decode>ou un projet&nbsp;?</Decode></p>
               <a className="contact-email" href="mailto:Jeremy1perbost@gmail.com">
-                Jeremy1perbost@gmail.com <span aria-hidden="true">↗</span>
+                <Decode>Jeremy1perbost@gmail.com</Decode> <span aria-hidden="true">↗</span>
               </a>
-              <a className="contact-phone" href="tel:+33636100731">+33 6 36 10 07 31</a>
+              <a className="contact-phone" href="tel:+33636100731"><Decode>+33 6 36 10 07 31</Decode></a>
 
               <nav className="contact-links" aria-label="Réseaux professionnels">
                 <a href="https://www.linkedin.com/in/jeremy-perbost-54ba96192/" target="_blank" rel="noreferrer" className="contact-link">
                   <img src="/ressources/contact_images/LinkedIn_icon.svg.png" alt="" loading="lazy" />
-                  <span>LinkedIn</span><b aria-hidden="true">↗</b>
+                  <span><Decode>LinkedIn</Decode></span><b aria-hidden="true">↗</b>
                 </a>
                 <a href="https://github.com/JeremyPerbost" target="_blank" rel="noreferrer" className="contact-link">
                   <img src="/ressources/contact_images/github_icone.svg" alt="" loading="lazy" />
-                  <span>GitHub</span><b aria-hidden="true">↗</b>
+                  <span><Decode>GitHub</Decode></span><b aria-hidden="true">↗</b>
                 </a>
                 <a href="https://jeremy-perbost.itch.io/" target="_blank" rel="noreferrer" className="contact-link">
                   <img src="/ressources/contact_images/itchio_icone.webp" alt="" loading="lazy" />
-                  <span>itch.io</span><b aria-hidden="true">↗</b>
+                  <span><Decode>itch.io</Decode></span><b aria-hidden="true">↗</b>
                 </a>
               </nav>
             </aside>
@@ -366,20 +355,20 @@ function Home({ scheme, toggleScheme }) {
 
               <div className="contact-form__row">
                 <label className="contact-field">
-                  <span>Nom</span>
+                  <span><Decode>Nom</Decode></span>
                   <input type="text" name="name" value={formData.name} onChange={handleContactChange} required minLength={2} maxLength={80} placeholder="Votre nom" autoComplete="name" />
                 </label>
                 <label className="contact-field">
-                  <span>Email</span>
+                  <span><Decode>Email</Decode></span>
                   <input type="email" name="email" value={formData.email} onChange={handleContactChange} required maxLength={120} placeholder="vous@example.com" inputMode="email" autoComplete="email" />
                 </label>
               </div>
               <label className="contact-field contact-field--message">
-                <span>Message</span>
+                <span><Decode>Message</Decode></span>
                 <textarea name="message" value={formData.message} onChange={handleContactChange} required minLength={10} maxLength={1000} placeholder="Parlez-moi de votre projet…" rows={5} />
               </label>
               <button type="submit" className="contact-submit" disabled={sending}>
-                <span>{sending ? "Envoi…" : "Envoyer le message"}</span>
+                <span><Decode>{sending ? "Envoi…" : "Envoyer le message"}</Decode></span>
                 <span aria-hidden="true">↗</span>
               </button>
             </form>
@@ -391,8 +380,6 @@ function Home({ scheme, toggleScheme }) {
         id="terminal"
         className="section section-terminal"
         data-theme-section="terminal"
-        data-index="07"
-        data-label="EXPÉRIMENTATION"
       >
         <div className="section-content terminal-section">
           <div className="terminal-section__header">

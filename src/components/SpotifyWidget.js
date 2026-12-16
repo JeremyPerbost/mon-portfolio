@@ -1,3 +1,4 @@
+import Decode from "./Decode";
 import { useEffect, useState } from "react";
 import "./SpotifyWidget.css";
 
@@ -59,9 +60,9 @@ export default function SpotifyWidget({ endpoint = process.env.REACT_APP_SPOTIFY
     <>
       {track?.cover ? <img src={track.cover} alt="" /> : <span className="activity-icon" aria-hidden="true">♫</span>}
       <span className="spotify-widget__text">
-        <span className="spotify-widget__label">SPOTIFY / {status === "playing" ? "EN DIRECT" : "ACTIVITÉ"}</span>
-        <strong>{track?.title || (status === "idle" ? "En pause" : status === "loading" ? "Chargement…" : "Indisponible")}</strong>
-        {track && <span className="spotify-widget__artist">{track.artist}</span>}
+        <span className="spotify-widget__label"><Decode>{"SPOTIFY / " + (status === "playing" ? "EN DIRECT" : "ACTIVITÉ")}</Decode></span>
+        <strong><Decode>{track?.title || (status === "idle" ? "En pause" : status === "loading" ? "Chargement…" : "Indisponible")}</Decode></strong>
+        {track && <span className="spotify-widget__artist"><Decode>{track.artist}</Decode></span>}
       </span>
       {track && <span className="spotify-widget__bars" aria-hidden="true"><i /><i /><i /></span>}
     </>

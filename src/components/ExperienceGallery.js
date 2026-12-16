@@ -1,3 +1,4 @@
+import Decode from "./Decode";
 import AnimatedTitle from "./AnimatedTitle";
 import React, { useRef, useState } from "react";
 
@@ -58,19 +59,19 @@ export default function ExperienceGallery({ experiences }) {
           >
             <div className="experience-card">
               <div className="experience-summary">
-                <p className="experience-kicker">Stage international</p>
-                <h3>{experience.title}</h3>
-                <p className="experience-date">{experience.date}</p>
+                <p className="experience-kicker"><Decode>Stage international</Decode></p>
+                <h3><Decode>{experience.title}</Decode></h3>
+                <p className="experience-date"><Decode>{experience.date}</Decode></p>
                 {experience.logo && <img src={experience.logo} alt={experience.logoAlt} loading="lazy" />}
               </div>
 
               <div className="experience-details">
                 <div className="experience-details__copy">
                   <div>
-                    <p className="experience-label">Mission</p>
-                    <p className="experience-description">{experience.summary}</p>
+                    <p className="experience-label"><Decode>Mission</Decode></p>
+                    <p className="experience-description"><Decode>{experience.summary}</Decode></p>
                   </div>
-                  <details className="experience-more"><summary>Voir la mission</summary><p>{experience.project}</p><a href={experience.supervisorHref} target={experience.supervisorHref.startsWith("http") ? "_blank" : undefined} rel="noopener noreferrer">{experience.supervisorName} ↗</a></details>
+                  <details className="experience-more"><summary><Decode>Voir la mission</Decode></summary><p><Decode>{experience.project}</Decode></p><a href={experience.supervisorHref} target={experience.supervisorHref.startsWith("http") ? "_blank" : undefined} rel="noopener noreferrer"><Decode>{experience.supervisorName}</Decode> ↗</a></details>
                 </div>
 
               </div>
@@ -81,7 +82,7 @@ export default function ExperienceGallery({ experiences }) {
 
       <footer className="experience-navigation">
         <div className="experience-position" aria-live="polite" aria-atomic="true">
-          <strong>{String(active + 1).padStart(2, "0")}</strong><span> / {String(experiences.length).padStart(2, "0")}</span>
+          <strong><Decode>{String(active + 1).padStart(2, "0")}</Decode></strong><span> <Decode>{"/ " + String(experiences.length).padStart(2, "0")}</Decode></span>
         </div>
         <div className="experience-arrows">
           <button type="button" onClick={() => goTo(active - 1)} disabled={active === 0} aria-label="Expérience précédente">←</button>

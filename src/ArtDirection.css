@@ -105,17 +105,6 @@ body:not([data-active-section="accueil"]) .navbar {
   border-bottom: 1px solid rgba(192, 217, 215, 0.055);
   transition: none;
 }
-.section::before {
-  content: attr(data-index) " / " attr(data-label);
-  position: absolute;
-  top: 105px;
-  left: clamp(36px, 7vw, 112px);
-  color: var(--cyan);
-  font: 500 0.64rem var(--mono);
-  letter-spacing: 0.19em;
-  z-index: 1;
-}
-.section-about::before, .section-experiences::before { color: var(--copper); }
 .section-content { max-width: 1280px; }
 .section--muted, .section--focused { filter: none; box-shadow: none; }
 .section-heading {
@@ -160,7 +149,7 @@ body .section.section-terminal .section-heading > span { color: var(--copper); }
 .about { grid-template-columns: minmax(240px, .75fr) minmax(0, 1.25fr); gap: clamp(42px, 8vw, 130px); max-width: 1120px; }
 .about-media { max-width: 400px; border-radius: 2px; border: 1px solid var(--line); padding: 12px; background: #11242c; overflow: visible; }
 .about-media img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 0; filter: saturate(.68) contrast(1.08); }
-.about-media::after { content: "JP / PORTRAIT 01"; display: block; padding: 14px 0 2px; color: var(--muted); font: 500 .6rem var(--mono); letter-spacing: .16em; }
+.portrait-caption { display: block; padding: 14px 0 2px; color: var(--muted); font: 500 .6rem var(--mono); letter-spacing: .16em; }
 .about-text { max-width: 620px; gap: 24px; }
 .about-note { margin: 0; padding-left: 22px; border-left: 2px solid var(--copper); color: #8fa4a8; font-size: .96rem; line-height: 1.7; }
 
@@ -268,7 +257,6 @@ body .section.section-terminal .section-heading > span { color: var(--copper); }
   .dropdown-menu { position: static; transform: none; margin-top: 12px; }
   .section-rail { display: none; }
   .section, body:not([data-active-section="accueil"]) .section { padding: 115px 7vw 70px; }
-  .section::before { top: 88px; left: 7vw; }
   .section-content.hero { grid-template-columns: minmax(0, 1fr) minmax(230px, .65fr); gap: 32px; }
   .hero-object { min-height: 420px; }
   .about { grid-template-columns: minmax(220px, .7fr) minmax(0, 1fr); gap: 38px; grid-template-areas: none; }
@@ -282,7 +270,6 @@ body .section.section-terminal .section-heading > span { color: var(--copper); }
   body .section.section-projects,
   body .section.section-contact,
   body .section.section-terminal { padding: 100px 24px 42px; }
-  .section::before { top: 91px; left: 24px; }
   .section-hero, .section-about, .section-skills { height: auto; min-height: 100svh; }
   .section-hero .section-content, .section-about .section-content, .section-skills .section-content { height: auto; }
   .section-content.hero { display: flex; flex-direction: column; align-items: stretch; gap: 48px; }

@@ -1,3 +1,4 @@
+import Decode from "./Decode";
 import { useEffect, useState } from "react";
 import "./SteamWidget.css";
 
@@ -63,8 +64,8 @@ export default function SteamWidget({ endpoint = process.env.REACT_APP_STEAM_END
     <>
       {game?.cover ? <img src={game.cover} alt="" /> : <span className="activity-icon" aria-hidden="true">◈</span>}
       <span className="steam-widget__text">
-        <span className="steam-widget__label">STEAM / {status === "playing" ? "EN DIRECT" : "ACTIVITÉ"}</span>
-        <strong>{game?.title || (status === "idle" ? "Pas de jeu en cours" : status === "loading" ? "Chargement…" : "Indisponible")}</strong>
+        <span className="steam-widget__label"><Decode>{"STEAM / " + (status === "playing" ? "EN DIRECT" : "ACTIVITÉ")}</Decode></span>
+        <strong><Decode>{game?.title || (status === "idle" ? "Pas de jeu en cours" : status === "loading" ? "Chargement…" : "Indisponible")}</Decode></strong>
       </span>
       {game && <span className="steam-widget__status" aria-hidden="true" />}
     </>

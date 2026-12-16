@@ -1,3 +1,4 @@
+import Decode from "./Decode";
 import React, { useState } from "react";
 
 function NavBar({ brand = "", links = [], scheme, toggleScheme }) {
@@ -16,15 +17,15 @@ function NavBar({ brand = "", links = [], scheme, toggleScheme }) {
   return (
     <nav className="navbar">
       <a className="nav-brand" href="#accueil" onClick={handleClose} aria-label={`${brand} — accueil`}>
-        <span className="nav-brand__mark">JP<span>.</span></span>
-        <span className="nav-brand__name">{brand}</span>
+        <span className="nav-brand__mark"><Decode>JP</Decode><span>.</span></span>
+        <span className="nav-brand__name"><Decode>{brand}</Decode></span>
       </a>
       <button type="button" className="scheme-toggle" onClick={toggleScheme}
         aria-label={scheme === "dark" ? "Activer le mode clair" : "Activer le mode sombre"}>
         <svg key={scheme} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
           {scheme === "dark" ? <><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></> : <path d="M21 14A9 9 0 0 1 10 3a9 9 0 1 0 11 11Z"/>}
         </svg>
-        {scheme === "dark" ? "Clair" : "Sombre"}
+        <Decode>{scheme === "dark" ? "Clair" : "Sombre"}</Decode>
       </button>
       <button
         className="nav-menu-toggle"
@@ -33,7 +34,7 @@ function NavBar({ brand = "", links = [], scheme, toggleScheme }) {
         aria-controls="site-navigation"
         onClick={() => setMenuOpen((open) => !open)}
       >
-        {menuOpen ? "Fermer" : "Menu"}<span aria-hidden="true">{menuOpen ? "×" : "+"}</span>
+        <Decode>{menuOpen ? "Fermer" : "Menu"}</Decode><span aria-hidden="true">{menuOpen ? "×" : "+"}</span>
       </button>
       <div className={`nav-links ${menuOpen ? "nav-links--open" : ""}`} id="site-navigation">
         {links.map((link) => {
@@ -49,7 +50,7 @@ function NavBar({ brand = "", links = [], scheme, toggleScheme }) {
                   aria-haspopup="true"
                   aria-expanded={openDropdown === link.label}
                 >
-                  {link.label}
+                  <Decode>{link.label}</Decode>
                 </button>
                 {openDropdown === link.label && (
                   <div className="dropdown-menu">
@@ -61,7 +62,7 @@ function NavBar({ brand = "", links = [], scheme, toggleScheme }) {
                         rel={child.rel || undefined}
                         onClick={handleClose}
                       >
-                        {child.label}
+                        <Decode>{child.label}</Decode>
                       </a>
                     ))}
                   </div>
@@ -72,7 +73,7 @@ function NavBar({ brand = "", links = [], scheme, toggleScheme }) {
 
           return (
             <a key={link.href} href={link.href} className="nav-link" onClick={handleClose}>
-              {link.label}
+              <Decode>{link.label}</Decode>
             </a>
           );
         })}

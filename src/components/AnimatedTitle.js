@@ -1,5 +1,5 @@
 const cipher = "0AB71F34X9C2E8#5";
-const symbol = (index, step) => cipher[(index * 7 + step * 3) % cipher.length];
+export const symbol = (index, step) => cipher[(index * 7 + step * 3) % cipher.length];
 
 export function Lettering({ text }) {
   return <span aria-hidden="true" className="lettering">

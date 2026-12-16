@@ -98,3 +98,43 @@
 @keyframes visual-in { from { opacity:.2; transform:scale(.88) translateY(var(--step)) rotate(-3deg) } }
 @keyframes roll { from { opacity:0; translate:-85px -30px } 65% { translate:-15px 0 } 80% { translate:-7px -5px } }
 @keyframes power-on { 0% { clip-path:inset(49.8% 48%) } 38% { clip-path:inset(49% 1%) } 100% { clip-path:inset(0) } }
+
+/* The marker runs only for visible copy. Its start mounts the temporary cipher. */
+.decode, .decode bdi { direction:inherit; unicode-bidi:normal }
+.decode-ink { user-select:none }
+@media (prefers-reduced-motion:no-preference) {
+  :is(.navbar,.footer,.on-stage) .decode {
+    animation:decode-copy .73s var(--copy-delay,110ms) backwards;
+  }
+  .navbar { --copy-delay:0ms }
+  .hero-actions,.activity-dock,.contact-links,.contact-submit { --copy-delay:350ms }
+  .lead,.section-body,.project-stack,.project-link,.experience-more,.skill-item { --copy-delay:240ms }
+  .on-stage [inert] .decode,
+  .on-stage details:not([open]) > :not(summary) .decode { animation:none }
+  .decode-ink > bdi {
+    position:relative;
+    animation:unlock .23s var(--lag) backwards;
+  }
+  .decode-ink > bdi::before {
+    content:attr(data-a);
+    position:absolute;
+    inset:0;
+    display:grid;
+    place-content:center;
+    font:600 .8em/1 var(--mono);
+    letter-spacing:0;
+    color:var(--sun);
+    pointer-events:none;
+    animation:decipher .18s var(--lag) steps(1,end) both;
+  }
+  :is(.action-link--primary,.project-link,.contact-submit) .decode-ink > bdi::before { color:var(--sky) }
+}
+@keyframes decode-copy {
+  from { opacity:0 }
+  12%,100% { opacity:1 }
+}
+@keyframes unlock {
+  0%,78% { color:transparent }
+  79% { color:var(--sun) }
+  100% { color:inherit }
+}

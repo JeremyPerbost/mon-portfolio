@@ -1,3 +1,4 @@
+import Decode from "./components/Decode";
 import React, { useEffect, useState } from "react";
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 import Home from "./pages/Home";
@@ -71,7 +72,7 @@ function App() {
         </main>
 
         <footer className="footer">
-          <span>© 2026 Jérémy Perbost</span>
+          <span><Decode>© 2026 Jérémy Perbost</Decode></span>
         </footer>
       </div>
     </Router>

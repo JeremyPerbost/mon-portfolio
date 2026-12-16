@@ -1,3 +1,4 @@
+import Decode from "./Decode";
 import { useEffect, useRef } from "react";
 
 // Match the photo's object-fit: cover at each resolution.
@@ -98,5 +99,6 @@ export default function PixelPortrait() {
       <img ref={photo} src="/ressources/photo.jpg" alt="Jérémy Perbost" loading="lazy" />
       <canvas hidden ref={overlay} aria-hidden="true" />
     </div>
+    <span className="portrait-caption"><Decode>JP / PORTRAIT 01</Decode></span>
   </div>;
 }

@@ -1,3 +1,4 @@
+import Decode from "./Decode";
 import AnimatedTitle from "./AnimatedTitle";
 import React, { useRef, useState, useEffect } from "react";
 import CartridgeConsole from "./CartridgeConsole";
@@ -61,7 +62,7 @@ export default function ProjectGallery({ projects }) {
 
       <footer className="projects-navigation">
         <div className="project-position" aria-live="polite" aria-atomic="true">
-          <strong>{String(active + 1).padStart(2, "0")}</strong><span> / {String(projects.length).padStart(2, "0")}</span>
+          <strong><Decode>{String(active + 1).padStart(2, "0")}</Decode></strong><span> <Decode>{"/ " + String(projects.length).padStart(2, "0")}</Decode></span>
         </div>
         <div className="project-arrows">
           <button type="button" onClick={() => goTo(active - 1)} disabled={active === 0} aria-label="Projet précédent">←</button>
@@ -92,15 +93,15 @@ export default function ProjectGallery({ projects }) {
           >
             <div className="project-feature">
               <div className="project-feature__copy">
-                <p className="project-category">{project.category || "Développement logiciel"}</p>
-                <h3>{project.title}</h3>
-                <p className="project-tagline">{project.tagline}</p>
+                <p className="project-category"><Decode>{project.category || "Développement logiciel"}</Decode></p>
+                <h3><Decode>{project.title}</Decode></h3>
+                <p className="project-tagline"><Decode>{project.tagline}</Decode></p>
                 <ul className="project-stack" aria-label="Technologies utilisées">
-                  {project.stack.slice(0, 3).map((tech) => <li key={tech}>{tech}</li>)}
+                  {project.stack.slice(0, 3).map((tech) => <li key={tech}><Decode>{tech}</Decode></li>)}
                 </ul>
-                <details className="project-details"><summary>En savoir plus</summary><p>{project.description}</p></details>
+                <details className="project-details"><summary><Decode>En savoir plus</Decode></summary><p><Decode>{project.description}</Decode></p></details>
                 <a className="project-link" href={project.href} target="_blank" rel="noopener noreferrer">
-                  {project.href.includes("play.google.com") ? "Découvrir sur Google Play" : "Explorer sur GitHub"}
+                  <Decode>{project.href.includes("play.google.com") ? "Découvrir sur Google Play" : "Explorer sur GitHub"}</Decode>
                   <span aria-hidden="true">↗</span>
                   <span className="sr-only"> (nouvel onglet)</span>
                 </a>
@@ -117,7 +118,7 @@ export default function ProjectGallery({ projects }) {
             aria-label={project.title} title={project.title} aria-pressed={active === index}
             style={{"--tint":covers[index].accent, "--position":index}} onClick={() => goTo(index, true)}>
             <img src={covers[index].url} alt="" />
-            <span>{covers[index].name}</span>
+            <span><Decode>{covers[index].name}</Decode></span>
           </button>
         ))}
       </div>
