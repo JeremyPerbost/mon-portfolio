@@ -1,3 +1,4 @@
+import PixelPortrait from "../components/PixelPortrait";
 import React, { useEffect, useState } from "react";
 import ProjectGallery from "../components/ProjectGallery";
 import ExperienceGallery from "../components/ExperienceGallery";
@@ -258,9 +259,7 @@ function Home({ scheme, toggleScheme }) {
         data-label="PROFIL"
       >
         <div className="section-content about">
-          <div className="about-media">
-            <img src="/ressources/photo.jpg" alt="Jérémy Perbost" loading="lazy" />
-          </div>
+          <PixelPortrait />
           <div className="about-text">
             <AnimatedTitle>À propos</AnimatedTitle>
             <p className="section-body">
