@@ -57,3 +57,14 @@ test('selecting a cartridge updates the console, active link and shelf together'
   expect(screen.getByTestId('console')).toHaveTextContent('Memory');
   expect(screen.getByRole('link', {name:/Google Play/}).closest('article')).not.toHaveAttribute('inert');
 });
+
+test('keeps the active cartridge visible when the shelf narrows', () => {
+  setup();
+  fireEvent.click(screen.getByRole('button', { name: 'Memory' }));
+  const row = screen.getByRole('group', { name: 'Choisir une cartouche' });
+  Object.defineProperties(row, { scrollWidth: { value: 260 }, clientWidth: { value: 160 } });
+  Object.defineProperties(row.children[1], { offsetLeft: { value: 140 }, clientWidth: { value: 100 } });
+  row.scrollTo = jest.fn();
+  fireEvent.resize(window);
+  expect(row.scrollTo).toHaveBeenCalledWith({ left: 110, behavior: 'instant' });
+});

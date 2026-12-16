@@ -13,10 +13,16 @@ export default function ProjectGallery({ projects }) {
   useEffect(() => {
     const row = shelf.current;
     const item = row.children[active];
-    if (row.scrollWidth > row.clientWidth) {
-      row.scrollTo({ left: item.offsetLeft + (item.clientWidth - row.clientWidth) / 2,
-        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
-    }
+    const center = () => {
+      if (row.scrollWidth <= row.clientWidth) return;
+      row.scrollTo({
+        left: item.offsetLeft + (item.clientWidth - row.clientWidth) / 2,
+        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+      });
+    };
+    center();
+    window.addEventListener("resize", center);
+    return () => window.removeEventListener("resize", center);
   }, [active]);
 
   const goTo = (index, direct = false) => {
