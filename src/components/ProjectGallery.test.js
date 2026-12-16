@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import ProjectGallery from './ProjectGallery';
 
-jest.mock('./ProjectArtifact', () => () => <div data-testid="project-artifact" />);
+jest.mock('./CartridgeConsole', () => ({title}) => <div data-testid="console">{title}</div>);
 
 const projects = [
   { title: 'Pebble Beach', href: 'https://github.com/example/golf', tagline: 'Mega Drive', description: 'Reconstruction du jeu.', stack: ['68000'] },
@@ -47,4 +47,13 @@ test('uses the right destination label and announces a new tab', () => {
   expect(screen.getByRole('link', { name: /Explorer sur GitHub/ })).toHaveAttribute('href', projects[0].href);
   expect(screen.getByRole('link', { name: /Découvrir sur Google Play/ })).toHaveAttribute('target', '_blank');
   expect(screen.getByRole('link', { name: /Explorer sur GitHub/ })).toHaveAccessibleName(/nouvel onglet/);
+});
+
+test('selecting a cartridge updates the console, active link and shelf together', () => {
+  setup();
+  const memory = screen.getByRole('button', {name:'Memory'});
+  fireEvent.click(memory);
+  expect(memory).toHaveAttribute('aria-pressed','true');
+  expect(screen.getByTestId('console')).toHaveTextContent('Memory');
+  expect(screen.getByRole('link', {name:/Google Play/}).closest('article')).not.toHaveAttribute('inert');
 });

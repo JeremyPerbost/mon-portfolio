@@ -1,10 +1,23 @@
 import AnimatedTitle from "./AnimatedTitle";
-import React, { useRef, useState } from "react";
-import ProjectArtifact from "./ProjectArtifact";
+import React, { useRef, useState, useEffect } from "react";
+import CartridgeConsole from "./CartridgeConsole";
+import { covers } from "./cartridgeArt";
 
 export default function ProjectGallery({ projects }) {
   const trackRef = useRef(null);
   const [active, setActive] = useState(0);
+
+  const swipe = useRef(null);
+  const selected = projects[active];
+  const shelf = useRef(null);
+  useEffect(() => {
+    const row = shelf.current;
+    const item = row.children[active];
+    if (row.scrollWidth > row.clientWidth) {
+      row.scrollTo({ left: item.offsetLeft + (item.clientWidth - row.clientWidth) / 2,
+        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+    }
+  }, [active]);
 
   const goTo = (index, direct = false) => {
     const track = trackRef.current;
@@ -25,24 +38,32 @@ export default function ProjectGallery({ projects }) {
   };
 
   return (
-    <div className="project-gallery" role="region" aria-roledescription="carrousel" aria-label="Mes projets">
+    <div className="project-gallery library" style={{"--label-color": covers[active].accent}}
+      onTouchStart={event => { swipe.current = event.touches.length === 1 ? event.touches[0] : null; }}
+      onTouchEnd={event => {
+        if (!swipe.current || event.target.closest(".projects-track, .cartridge-shelf")) return;
+        const dx = event.changedTouches[0].clientX - swipe.current.clientX;
+        const dy = event.changedTouches[0].clientY - swipe.current.clientY;
+        swipe.current = null;
+        if (Math.abs(dx) > Math.max(40, Math.abs(dy)*1.5)) goTo(active + (dx < 0 ? 1 : -1), true);
+      }} role="region" aria-roledescription="carrousel" aria-label="Mes projets">
       <header className="projects-header">
         <div>
           <AnimatedTitle>Mes projets</AnimatedTitle>
         </div>
       </header>
 
-      <select className="project-select" aria-label="Choisir un projet" value={active}
-        onChange={event => goTo(Number(event.target.value), true)}>
-        {projects.map((project, index) => <option key={project.href} value={index}>{project.title}</option>)}
-      </select>
-      <div className="project-picker">
-        {projects.map((project, index) => (
-          <button key={project.href} type="button" aria-pressed={active === index} onClick={() => goTo(index, true)}>
-            {project.title.split(" (")[0]}
-          </button>
-        ))}
-      </div>
+      <footer className="projects-navigation">
+        <div className="project-position" aria-live="polite" aria-atomic="true">
+          <strong>{String(active + 1).padStart(2, "0")}</strong><span> / {String(projects.length).padStart(2, "0")}</span>
+        </div>
+        <div className="project-arrows">
+          <button type="button" onClick={() => goTo(active - 1)} disabled={active === 0} aria-label="Projet précédent">←</button>
+          <button type="button" onClick={() => goTo(active + 1)} disabled={active === projects.length - 1} aria-label="Projet suivant">→</button>
+        </div>
+      </footer>
+      <div className="library-display">
+        <CartridgeConsole index={active} title={selected.title} />
       <div
         className="projects-track"
         ref={trackRef}
@@ -51,7 +72,7 @@ export default function ProjectGallery({ projects }) {
         onKeyDown={handleKeyDown}
         onScroll={() => {
           const track = trackRef.current;
-          if (track.clientWidth) setActive(Math.round(track.scrollLeft / track.clientWidth));
+          if (track.clientWidth) setActive(Math.max(0, Math.min(projects.length - 1, Math.round(track.scrollLeft / track.clientWidth))));
         }}
       >
         {projects.map((project, index) => (
@@ -78,41 +99,22 @@ export default function ProjectGallery({ projects }) {
                   <span className="sr-only"> (nouvel onglet)</span>
                 </a>
               </div>
-              <div className={`project-visual ${project.visual === "retro" ? "project-visual--retro" : ""}`}>
-                {project.image ? (
-                  <img src={project.image} alt={`Aperçu du projet ${project.title}`} loading="lazy" />
-                ) : project.visual === "network" ? (
-                  <ProjectArtifact />
-                ) : project.visual === "retro" ? (
-                  <div className="retro-art" aria-label="Illustration du projet de rétro-ingénierie Mega Drive" role="img">
-                    <span className="retro-art__platform">SEGA MEGA DRIVE / GENESIS</span>
-                    <div className="retro-art__green"><span className="retro-art__flag" /><span className="retro-art__ball" /></div>
-                    <strong>PEBBLE<br />BEACH</strong>
-                    <span className="retro-art__subtitle">GOLF LINKS</span>
-                    <div className="retro-art__footer"><span>68000 + Z80</span><span>BYTE-PERFECT</span></div>
-                  </div>
-                ) : (
-                  <div className="project-type-art" aria-hidden="true">
-                    <span>{project.category || "Développement logiciel"}</span>
-                    <strong>{project.symbol || "{ }"}</strong>
-                    <span>{project.stack.slice(0, 2).join(" / ")}</span>
-                  </div>
-                )}
-              </div>
             </div>
           </article>
         ))}
       </div>
 
-      <footer className="projects-navigation">
-        <div className="project-position" aria-live="polite" aria-atomic="true">
-          <strong>{String(active + 1).padStart(2, "0")}</strong><span> / {String(projects.length).padStart(2, "0")}</span>
-        </div>
-        <div className="project-arrows">
-          <button type="button" onClick={() => goTo(active - 1)} disabled={active === 0} aria-label="Projet précédent">←</button>
-          <button type="button" onClick={() => goTo(active + 1)} disabled={active === projects.length - 1} aria-label="Projet suivant">→</button>
-        </div>
-      </footer>
+      </div>
+      <div ref={shelf} className="cartridge-shelf" role="group" aria-label="Choisir une cartouche">
+        {projects.map((project, index) => (
+          <button type="button" className="mini-cart" key={project.href}
+            aria-label={project.title} title={project.title} aria-pressed={active === index}
+            style={{"--tint":covers[index].accent, "--position":index}} onClick={() => goTo(index, true)}>
+            <img src={covers[index].url} alt="" />
+            <span>{covers[index].name}</span>
+          </button>
+        ))}
+      </div>
     </div>
   );
 }

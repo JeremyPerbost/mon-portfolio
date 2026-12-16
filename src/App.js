@@ -8,6 +8,7 @@ import './ArtDirection.css';
 import './Studio.css';
 import './Paging.css';
 import './Motion.css';
+import './Library.css';
 
 function App() {
   const [scheme, setScheme] = useState(document.documentElement.dataset.scheme || "dark");
