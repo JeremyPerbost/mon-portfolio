@@ -1,0 +1,39 @@
+.magnetic-cursor {
+  display:none; position:fixed; inset:0 auto auto 0; width:0; height:0;
+  pointer-events:none; z-index:2147483647; will-change:transform;
+}
+.magnetic-on .magnetic-cursor { display:block }
+html.magnetic-on .app-shell, html.magnetic-on .app-shell * { cursor:none !important }
+.magnetic-cursor::after {
+  content:""; position:absolute; inset:-4px; border-radius:50%;
+  background:#ff8657; border:1px solid #fff5ea;
+  box-shadow:0 0 0 1px #20152cc9,0 1px 5px #14102140;
+  transition:transform .15s;
+}
+.magnetic-ring {
+  position:absolute; box-sizing:border-box; border-radius:50px;
+  background:#ff916b; color:#21182c; border:1px solid #ffecd990;
+  box-shadow:0 3px 14px #12092740;
+  transition:width .19s ease-out,height .19s ease-out,background .17s,border-color .17s,box-shadow .17s;
+}
+[data-mode="idle"] .magnetic-ring {
+  background:transparent; border-color:var(--text); opacity:.65;
+  box-shadow:0 0 0 1px #89799d44;
+}
+[data-mode="focus"] .magnetic-ring {
+  background:color-mix(in srgb,var(--sun) 7%,transparent);
+  border-color:var(--sun); box-shadow:0 0 15px #ff916b25;
+}
+.magnetic-cursor.is-down::after { transform:scale(.62) }
+.magnetic-cursor.is-down .magnetic-ring { background:#b9aeff66; border-color:var(--band) }
+.magnetic-ring svg {
+  position:absolute; width:19px; height:19px; top:50%; left:50%; stroke:currentColor;
+  fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round;
+  opacity:0; transform:translate(-50%,-50%) scale(.55) rotate(-30deg);
+  transition:opacity .12s, transform .24s cubic-bezier(.2,.8,.25,1.3);
+}
+[data-mode="drag"] .cursor-drag, [data-mode="hold"] .cursor-hold,
+[data-mode="spin"] .cursor-spin, [data-mode="insert"] .cursor-insert,
+[data-mode="link"] .cursor-link, [data-mode="light"] .cursor-light {
+  opacity:1; transform:translate(-50%,-50%);
+}

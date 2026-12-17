@@ -3,6 +3,7 @@ import React, { useEffect, useState } from "react";
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 import Home from "./pages/Home";
 import NavBar from "./components/NavBar";
+import MagneticCursor from "./components/MagneticCursor";
 import InteractiveBackground from "./components/InteractiveBackground";
 import './App.css';
 import './ArtDirection.css';
@@ -62,6 +63,7 @@ function App() {
   return (
     <Router>
       <div className="app-shell">
+        <MagneticCursor />
         <InteractiveBackground />
         <NavBar scheme={scheme} toggleScheme={toggleScheme} brand="Jérémy Perbost" links={navLinks} />
 
