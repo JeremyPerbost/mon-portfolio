@@ -1,0 +1,118 @@
+.section-skills.section .skills {
+  max-width:1420px;
+  grid-template-rows:auto auto;
+  gap:clamp(12px,3dvh,38px);
+}
+.pin-board {
+  display:grid;
+  gap:clamp(9px,1.9dvh,24px);
+  --diameter:clamp(54px,min(7.5vw,10.6dvh),118px);
+}
+.pin-tray {
+  --accent:var(--sun);
+  display:grid;
+  grid-template-columns:clamp(172px,19vw,285px) minmax(0,1fr);
+  align-items:center;
+  position:relative;
+  border:1px solid color-mix(in srgb,var(--accent) 25%,var(--edge));
+  border-radius:20px;
+  background:linear-gradient(110deg,color-mix(in srgb,var(--accent) 12%,var(--surface)),var(--surface) 44%);
+  box-shadow:inset 0 2px #ffffff0a,0 5px 0 color-mix(in srgb,var(--edge) 32%,var(--sky)),0 12px 24px #12092914;
+}
+.pin-tray:nth-child(2) { --accent:var(--band) }
+.pin-tray:nth-child(3) { --accent:#65dac4 }
+[data-scheme=light] .pin-tray:nth-child(3) { --accent:#087565 }
+.pin-tray h3 {
+  display:flex;
+  align-items:center;
+  gap:clamp(10px,1.2vw,20px);
+  padding:0 1.65vw;
+  margin:0;
+  color:var(--text);
+  font:600 clamp(1.05rem,1.6vw,1.6rem)/1.1 var(--display);
+  letter-spacing:-.04em;
+  text-wrap:balance;
+}
+.pin-tray h3 svg {
+  flex:none;
+  width:clamp(23px,2.4vw,36px);
+  fill:none;
+  stroke:var(--accent);
+  stroke-width:1.75;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+.pin-row {
+  margin:7px;
+  padding:clamp(6px,1.3dvh,17px) 1.2vw;
+  display:grid;
+  grid-template-columns:repeat(var(--count),minmax(0,1fr));
+  border-radius:14px;
+  background:radial-gradient(var(--edge) .85px,transparent 1px) center/12px 12px,
+    color-mix(in srgb,var(--sky) 77%,var(--surface));
+  box-shadow:inset 0 3px 9px #0e07252b,0 1px var(--edge);
+}
+.skill-pin {
+  display:grid;
+  justify-items:center;
+  align-content:center;
+  gap:3px;
+  color:var(--subtle);
+  padding:0;
+  background:none;
+  border:0;
+  cursor:pointer;
+  border-radius:10px;
+  min-width:0;
+  font:600 clamp(.67rem,.91vw,.9rem)/1.4 var(--display);
+  --copy-delay:calc(180ms + var(--order)*32ms);
+}
+.pin-model {
+  width:min(94%,var(--diameter));
+  aspect-ratio:1;
+  display:grid;
+  position:relative;
+  place-items:center;
+  filter:drop-shadow(1px 5px 2px #08032069);
+  pointer-events:none;
+}
+.pin-model > * { position:absolute; width:100%; height:100%; object-fit:contain }
+.pin-model img { width:73%; height:73%; filter:drop-shadow(0 1px 2px white) }
+.pin-model .ready + img { display:none }
+.skill-pin:focus-visible { outline:2px solid var(--accent); outline-offset:3px }
+.skill-pin:is(:focus-visible,:hover) { color:var(--accent); z-index:1 }
+@media(prefers-reduced-motion:no-preference) {
+  .pin-model { transition:transform .32s cubic-bezier(.17,.8,.25,1.3),filter .32s }
+  .on-stage .pin-tray { animation:tray-in .55s var(--ease) backwards }
+  .on-stage .pin-tray:nth-child(2) { animation-delay:.08s }
+  .on-stage .pin-tray:nth-child(3) { animation-delay:.16s }
+  .on-stage .pin-model { animation:pin-in .55s calc(90ms + var(--order)*40ms) backwards }
+  .skill-pin:is(:hover,:focus-visible) .pin-model {
+    transform:translateY(-8%) scale(1.18);
+    filter:drop-shadow(0 8px 5px #09051b73) drop-shadow(0 0 7px color-mix(in srgb,var(--accent) 42%,transparent));
+  }
+  .skill-pin:active .pin-model { transform:scale(.94); transition-duration:.09s }
+}
+@keyframes tray-in { from { opacity:0; translate:0 var(--step) } }
+@keyframes pin-in {
+  from { opacity:0; scale:.52; translate:0 -16%; rotate:-16deg }
+  70% { scale:1.06; rotate:3deg }
+}
+@media(max-width:950px) and (orientation:portrait), (max-width:760px) {
+  .pin-board { --diameter:clamp(36px,8.2dvh,88px); gap:1.5dvh }
+  .pin-tray { grid-template-columns:100%; border-radius:14px }
+  .pin-tray h3 { font-size:clamp(.94rem,2dvh,1.25rem); padding:1.1dvh 14px 0 }
+  .pin-tray h3 svg { width:18px }
+  .pin-row { padding:.65dvh 3px; margin:6px; border-radius:10px; row-gap:.55dvh }
+  .pin-tray:first-child .pin-row { grid-template-columns:repeat(4,minmax(0,1fr)) }
+  .skill-pin { gap:0; font-size:clamp(.53rem,2.35vw,.8rem); letter-spacing:-.025em }
+}
+@media(orientation:landscape) and (max-height:570px) {
+  .pin-board { --diameter:10.4dvh; gap:6px }
+  .pin-tray { grid-template-columns:21% minmax(0,1fr); border-radius:10px }
+  .pin-tray h3 { padding:0 8px; font-size:.8rem }
+  .pin-tray h3 svg { display:none }
+  .pin-row,.pin-tray:first-child .pin-row { grid-template-columns:repeat(var(--count),minmax(0,1fr)); margin:3px; padding:2px }
+  .skill-pin { font-size:.55rem; gap:0 }
+  .section-skills.section .skills { gap:5px }
+}

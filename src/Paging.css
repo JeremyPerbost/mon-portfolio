@@ -79,12 +79,7 @@ body .app-shell .content .section-hero.section { overflow:hidden auto }
   .section .about-media { max-width:min(45vw,23dvh); justify-self:center }
   .section .about-text { gap:12px }
   .section .section-body { line-height:1.5; font-size:1rem }
-  .section .skills,.section .skill-groups { gap:10px }
-  .section .skill-group { padding:10px 14px }
-  .section .skill-group__heading { padding-bottom:6px; margin-bottom:4px }
-  .section .skill-group__heading h3 { font-size:1rem }
-  .section .skill-item { padding:clamp(2px,.55dvh,6px) 0; font-size:.79rem }
-  .section .skill-item img { width:17px; height:17px }
+  .section .skills { gap:10px }
   .section .project-visual { min-height:0; padding:10px }
   .section .project-visual img,.section .project-artifact { max-height:20dvh; min-height:0; height:20dvh }
   .section .project-type-art { gap:6px }
@@ -106,8 +101,6 @@ body .app-shell .content .section-hero.section { overflow:hidden auto }
   .section .hero-title { font-size:min(12vw,10dvh); margin:10px 0 }
   .section .hero-actions { margin:10px 0 }
   .section .workstation { width:min(100%,60dvh) }
-  .section .skill-group { padding:8px 12px }
-  .section .skill-item { padding:2px 0 }
   .section .contact-form { gap:8px }
   .section .contact-field { gap:4px }
   .section .contact-field textarea { height:70px }
@@ -118,7 +111,6 @@ body .app-shell .content .section-hero.section { overflow:hidden auto }
 }
 @media(max-height:540px) and (orientation:landscape) {
   .section .hero,.section .about,.section .project-feature,.section .experience-card,.section .contact-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px }
-  .section .skill-groups { grid-template-columns:repeat(3,minmax(0,1fr)) }
   .section .project-visual { order:1 }
   .section .about-media { max-width:32dvh }
   .section .contact-form__row { grid-template-columns:repeat(2,minmax(0,1fr)) }

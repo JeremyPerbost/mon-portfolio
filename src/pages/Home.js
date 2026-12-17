@@ -1,3 +1,4 @@
+import PinBoard from "../components/PinBoard";
 import Decode from "../components/Decode";
 import PixelPortrait from "../components/PixelPortrait";
 import React, { useEffect, useState } from "react";
@@ -278,21 +279,7 @@ function Home({ scheme, toggleScheme }) {
             <AnimatedTitle>Compétences</AnimatedTitle>
           </div>
 
-          <div className="skill-groups">
-            {skillGroups.map((group, index) => (
-              <div className="skill-group" key={group.title}>
-                <div className="skill-group__heading"><span><Decode>{String(index + 1).padStart(2, "0")}</Decode></span><h3><Decode>{group.title}</Decode></h3></div>
-                <div className="skill-group__items">
-                  {group.items.map((skill) => (
-                    <div className="skill-item" style={{"--order": group.items.indexOf(skill) + index * 2}} key={skill.alt}>
-                      <img src={skill.src} alt="" loading="lazy" />
-                      <span><Decode>{skill.alt}</Decode></span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            ))}
-          </div>
+          <PinBoard groups={skillGroups} />
         </div>
       </section>
 

@@ -60,7 +60,7 @@ body .content .section.section { border:0; overflow:clip }
 .section:not(.section-hero):nth-child(even) { background:color-mix(in srgb,var(--surface) 63%,transparent) }
 .hero-title,.section-heading,.hero-actions .action-link:not(.action-link--primary) { color:var(--text) }
 .hero-eyebrow { color:var(--sun) }
-.lead,.section-body,.skill-item,.project-tagline,.experience-description,.experience-date,
+.lead,.section-body,.project-tagline,.experience-description,.experience-date,
 .experience-more,.project-details,.project-position span,.experience-position,.project-picker button { color:var(--subtle) }
 .sky { position:absolute; inset:76px 0 0; pointer-events:none; mask-image:linear-gradient(90deg,transparent 30%,black 55%) }
 .sky i { position:absolute; width:3px; height:3px; background:var(--glint); animation:glitter 5s ease-in-out infinite }
@@ -82,10 +82,8 @@ body .content .section.section { border:0; overflow:clip }
 }
 .section .about-media { box-shadow:10px 10px 0 var(--band),18px 18px 0 var(--sun); border:0; border-radius:8px }
 .about-media img { filter:none }
-.skill-group,.experience-track,.projects-track,.contact-info,.contact-form { background:var(--surface); border-color:var(--edge); box-shadow:0 18px 54px #100f1909 }
-.skill-group { border-top:3px solid var(--sun) }
-.skill-group:nth-child(2) { border-top-color:var(--band) }
-.skill-group:hover,.experience-summary,.experience-arrows button,.project-arrows button { background:var(--raised) }
+.experience-track,.projects-track,.contact-info,.contact-form { background:var(--surface); border-color:var(--edge); box-shadow:0 18px 54px #100f1909 }
+.experience-summary,.experience-arrows button,.project-arrows button { background:var(--raised) }
 .project-position strong,.experience-position strong,.experience-arrows button,.project-arrows button,
 .experience-details a,.contact-info a,.contact-field span,.contact-field input,.contact-field textarea { color:var(--text) }
 .project-picker button,.contact-link,.contact-email { border-color:var(--edge) }

@@ -42,7 +42,7 @@
   .on-stage :is(.hero-eyebrow,.lead,.hero-actions,.activity-dock,.section-body,.cy-logo,
     .experience-slide:not([inert]) .experience-date,.experience-slide:not([inert]) .experience-details__copy,
     .project-slide:not([inert]) .project-tagline,.project-slide:not([inert]) .project-stack,
-    .project-picker,.project-select,.contact-pitch,.contact-field,.contact-submit,.contact-links,.skill-item) {
+    .project-picker,.project-select,.contact-pitch,.contact-field,.contact-submit,.contact-links) {
     animation:line-in .58s var(--ease) backwards;
     animation-delay:var(--delay,130ms);
   }
@@ -53,11 +53,8 @@
   .on-stage .workstation { animation:boot .94s var(--ease) backwards }
   .on-stage .about-media { animation:panel-in .55s var(--ease) backwards }
   .portrait-frame:has(canvas:not([hidden])) img { transform:none; filter:none }
-  .on-stage .skill-group { animation:panel-in .61s var(--ease) backwards }
-  .on-stage .skill-group:nth-child(2),.contact-field:nth-child(2) { animation-delay:.16s; --delay:180ms }
-  .on-stage .skill-group:nth-child(3),.contact-field--message { animation-delay:.24s; --delay:250ms }
-  .on-stage .skill-item { --delay:calc(.18s + var(--order) * 33ms) }
-  .on-stage .skill-item img { animation:icon-in .52s var(--delay) var(--ease) backwards }
+  .contact-field:nth-child(2) { animation-delay:.16s; --delay:180ms }
+  .contact-field--message { animation-delay:.24s; --delay:250ms }
   .on-stage :is(.experience-slide,.project-slide):not([inert]) h3 {
     animation:line-in .6s .07s var(--ease) backwards;
   }
@@ -108,7 +105,7 @@
   }
   .navbar { --copy-delay:0ms }
   .hero-actions,.activity-dock,.contact-links,.contact-submit { --copy-delay:350ms }
-  .lead,.section-body,.project-stack,.project-link,.experience-more,.skill-item { --copy-delay:240ms }
+  .lead,.section-body,.project-stack,.project-link,.experience-more { --copy-delay:240ms }
   .on-stage [inert] .decode,
   .on-stage details:not([open]) > :not(summary) .decode { animation:none }
   .decode-ink > bdi {

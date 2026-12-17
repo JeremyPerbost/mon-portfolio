@@ -157,18 +157,6 @@ body .section.section-terminal .section-heading > span { color: var(--copper); }
 .skills-header { grid-template-columns: minmax(0, 1fr) minmax(240px, .82fr); align-items: end; gap: 40px; }
 .skills-header .section-heading { margin: 0; }
 .skills-header .section-body { max-width: 45ch; font-size: .94rem; line-height: 1.65; }
-.skill-groups { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; min-height: 0; }
-.skill-group { min-width: 0; padding: 23px 25px 20px; border: 1px solid var(--line); border-top: 2px solid var(--copper); background: rgba(12, 26, 34, .86); }
-.skill-group:nth-child(2) { border-top-color: var(--cyan); }
-.skill-group { transition: transform .35s ease, border-color .35s ease, background .35s ease; }
-.skill-group:hover { transform: translateY(-5px); border-color: rgba(116, 212, 201, .36); background: #252139; }
-.skill-group__heading { display: flex; align-items: baseline; gap: 12px; padding-bottom: 17px; margin-bottom: 10px; border-bottom: 1px solid var(--line); }
-.skill-group__heading span { color: var(--copper); font: 500 .62rem var(--mono); }
-.skill-group__heading h3 { margin: 0; font: 600 clamp(1.16rem, 1.5vw, 1.55rem) var(--display); letter-spacing: -.04em; }
-.skill-group__items { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 8px; }
-.skill-item { min-width: 0; display: flex; align-items: center; gap: 9px; padding: 8px 0; color: #b9c7c9; font-size: .77rem; }
-.skill-item img { width: 20px; height: 20px; object-fit: contain; filter: saturate(.7); }
-.skill-item span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 
 .experience-track, .projects-track { border-radius: 2px; border: 1px solid var(--line); background: #1b1929; box-shadow: 24px 24px 0 rgba(3, 10, 14, .38); backdrop-filter: none; }
 .project-slide { scrollbar-color: #3b6970 #102731; }
@@ -291,9 +279,6 @@ body .section.section-terminal .section-heading > span { color: var(--copper); }
   .skills { display: grid; grid-template-rows: auto auto; }
   .skills-header { display: block; }
   .skills-header .section-body { margin-top: 16px; }
-  .skill-groups { grid-template-columns: 1fr; gap: 14px; }
-  .skill-group { padding: 22px; }
-  .skill-item { font-size: .84rem; }
   .experience-track, .projects-track { box-shadow: 10px 10px 0 rgba(3,10,14,.35); }
   .project-visual { order: -1; min-height: 225px; padding: 18px; }
   .project-visual img { max-height: 200px; }
@@ -314,8 +299,7 @@ body .section.section-terminal .section-heading > span { color: var(--copper); }
   .content { scroll-behavior: auto; }
   .action-link { transition: none; }
   .hero-eyebrow, .hero-title, .hero-intro, .hero-scroll, .hero-object,
-  .hero-object::before, .skill-group,
-  body[data-active-section="competences"] .skill-group,
+  .hero-object::before,
   .project-slide:not([inert]) .project-feature__copy,
   .project-slide:not([inert]) .project-visual { animation: none; }
   .hero-object { transform: none; transition: none; }
@@ -363,11 +347,8 @@ body .content .section-hero.section { min-height:100svh; padding:92px 7vw 36px; 
 .section-heading { color:#fff5e6; font-size:clamp(2.4rem,5vw,5rem); letter-spacing:-.06em }
 .about-media { max-width:300px; background:#322844; border-radius:18px; padding:0; overflow:hidden }
 .skills-header { display:block }
-.skill-group,.experience-track,.projects-track,.contact-info,.contact-form { background:#1c192b; border-radius:16px; box-shadow:none }
-.skill-group:hover,.experience-summary,.project-visual { background:#2a2340 }
-.skill-item { font-size:.91rem; padding:12px 0 }
-.skill-item img { transition:transform .35s }
-.skill-item:hover img { transform:translateY(-4px) rotate(-8deg) scale(1.2) }
+.experience-track,.projects-track,.contact-info,.contact-form { background:#1c192b; border-radius:16px; box-shadow:none }
+.experience-summary,.project-visual { background:#2a2340 }
 .experience-gallery,.project-gallery { grid-template-rows:auto; grid-auto-rows:auto; gap:22px; min-width:0 }
 .experience-card,.project-feature { height:auto; min-height:100%; grid-template-columns:1fr 1fr; overflow:visible }
 .experience-summary h3 { max-width:16ch; font-size:clamp(1.8rem,3vw,3rem) }
