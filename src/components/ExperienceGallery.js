@@ -1,94 +1,87 @@
+import React, { useEffect, useRef, useState } from "react";
 import Decode from "./Decode";
 import AnimatedTitle from "./AnimatedTitle";
-import React, { useRef, useState } from "react";
-
+import "./Atlas.css";
 
 export default function ExperienceGallery({ experiences }) {
-  const trackRef = useRef(null);
+  const globe = useRef(null);
+  const scene = useRef(null);
   const [active, setActive] = useState(0);
+  const current = useRef(0);
+  const place = experiences[active];
 
-  const goTo = (index) => {
-    const track = trackRef.current;
-    const next = Math.max(0, Math.min(experiences.length - 1, index));
-    track.scrollTo({
-      left: next * track.clientWidth,
-      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
-    });
-  };
+  function visit(index) {
+    current.current = index;
+    setActive(index);
+    scene.current?.fly(index);
+  }
 
-  const handleKeyDown = (event) => {
-    if (event.target !== event.currentTarget) return;
-    const destinations = {
-      ArrowRight: active + 1,
-      ArrowLeft: active - 1,
-      Home: 0,
-      End: experiences.length - 1,
+  useEffect(() => {
+    let disposed = false;
+    const canvas = globe.current;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      observer.disconnect();
+      import("./atlas").then(({ createAtlas }) => {
+        if (!disposed) scene.current = createAtlas(canvas, experiences, current.current, visit);
+      }).catch(() => { canvas.hidden = true; });
+    }, { rootMargin: "75% 0px" });
+    observer.observe(canvas);
+    return () => {
+      disposed = true;
+      observer.disconnect();
+      scene.current?.dispose();
+      scene.current = null;
     };
+  }, [experiences]);
 
-    if (event.key in destinations) {
-      event.preventDefault();
-      goTo(destinations[event.key]);
-    }
-  };
-
+  const step = delta => visit((active + delta + experiences.length) % experiences.length);
   return (
-    <div className="experience-gallery" role="region" aria-roledescription="carrousel" aria-label="Expériences professionnelles">
+    <div className="experience-gallery atlas" role="region" aria-label="Parcours international"
+      onKeyDown={event => {
+        if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
+          event.preventDefault();
+          step(event.key === "ArrowRight" ? 1 : -1);
+        }
+      }}>
       <header className="experience-header">
         <AnimatedTitle>Expériences</AnimatedTitle>
-      </header>
-
-      <div
-        className="experience-track"
-        ref={trackRef}
-        tabIndex={0}
-        aria-label="Expériences : utilisez les flèches gauche et droite pour parcourir"
-        onKeyDown={handleKeyDown}
-        onScroll={() => {
-          const track = trackRef.current;
-          if (track?.clientWidth) setActive(Math.round(track.scrollLeft / track.clientWidth));
-        }}
-      >
-        {experiences.map((experience, index) => (
-          <article
-            className="experience-slide"
-            key={experience.title}
-            role="group"
-            aria-roledescription="diapositive"
-            aria-label={`${index + 1} sur ${experiences.length} : ${experience.title}`}
-            inert={index !== active ? true : undefined}
-          >
-            <div className="experience-card">
-              <div className="experience-summary">
-                <p className="experience-kicker"><Decode>Stage international</Decode></p>
-                <h3><Decode>{experience.title}</Decode></h3>
-                <p className="experience-date"><Decode>{experience.date}</Decode></p>
-                {experience.logo && <img src={experience.logo} alt={experience.logoAlt} loading="lazy" />}
-              </div>
-
-              <div className="experience-details">
-                <div className="experience-details__copy">
-                  <div>
-                    <p className="experience-label"><Decode>Mission</Decode></p>
-                    <p className="experience-description"><Decode>{experience.summary}</Decode></p>
-                  </div>
-                  <details className="experience-more"><summary><Decode>Voir la mission</Decode></summary><p><Decode>{experience.project}</Decode></p><a href={experience.supervisorHref} target={experience.supervisorHref.startsWith("http") ? "_blank" : undefined} rel="noopener noreferrer"><Decode>{experience.supervisorName}</Decode> ↗</a></details>
-                </div>
-
-              </div>
-            </div>
-          </article>
-        ))}
-      </div>
-
-      <footer className="experience-navigation">
-        <div className="experience-position" aria-live="polite" aria-atomic="true">
-          <strong><Decode>{String(active + 1).padStart(2, "0")}</Decode></strong><span> <Decode>{"/ " + String(experiences.length).padStart(2, "0")}</Decode></span>
-        </div>
         <div className="experience-arrows">
-          <button type="button" onClick={() => goTo(active - 1)} disabled={active === 0} aria-label="Expérience précédente">←</button>
-          <button type="button" onClick={() => goTo(active + 1)} disabled={active === experiences.length - 1} aria-label="Expérience suivante">→</button>
+          <button type="button" onClick={() => step(-1)} aria-label="Expérience précédente">←</button>
+          <button type="button" onClick={() => step(1)} aria-label="Expérience suivante">→</button>
         </div>
-      </footer>
+      </header>
+      <div className="atlas-stage">
+        <div className="atlas-view">
+          <canvas ref={globe} aria-label="Globe terrestre interactif" role="img"/>
+          <span className="atlas-coords">{place.lat.toFixed(1)}° N &nbsp; {Math.abs(place.lon).toFixed(1)}° {place.lon < 0 ? "O" : "E"}</span>
+          <span className="atlas-hint">↔ &nbsp; Glisser pour tourner</span>
+        </div>
+        <div className="atlas-panel">
+          <div className="atlas-stops" role="group" aria-label="Destinations">
+            {experiences.map(({ country }, i) => (
+              <button type="button" key={country} aria-pressed={i === active}
+                onClick={() => visit(i)}>{country}</button>
+            ))}
+          </div>
+          <div aria-live="polite" aria-atomic="true">
+            <article key={place.title}>
+              <div className="atlas-meta">
+                <Decode>{place.project ? "Stage international" : "Formation"}</Decode>
+                {place.logo && <img src={place.logo} alt={place.logoAlt} />}
+              </div>
+              <h3><Decode>{place.title}</Decode></h3>
+              {place.project && <p className="atlas-date"><Decode>{place.date}</Decode></p>}
+              <p className="atlas-copy"><Decode>{place.summary}</Decode></p>
+              {place.project && <details className="experience-more">
+                <summary><Decode>Voir la mission</Decode></summary>
+                <p><Decode>{place.project}</Decode></p>
+                <a href={place.supervisorHref} target={place.supervisorHref.startsWith("http") ? "_blank" : undefined} rel="noopener noreferrer"><Decode>{place.supervisorName}</Decode> ↗</a>
+              </details>}
+            </article>
+          </div>
+        </div>
+      </div>
     </div>
   );
 }

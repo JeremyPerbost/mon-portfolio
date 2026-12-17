@@ -136,7 +136,8 @@ const projects = [
 
 const experiences = [
   {
-    title: "Arizona State University (ASU)",
+    country: "États-Unis", lat: 33.4, lon: -111.94,
+    title: "Arizona State University",
     date: "Mai → Août 2026 · 4 mois",
     summary: "Analyse du trafic Android et mesure de la censure réseau avec OONI.",
     supervisorName: "Jedidiah Crandall",
@@ -148,7 +149,8 @@ const experiences = [
     logoAlt: "Arizona State University",
   },
   {
-    title: "AJVDEC (Togo)",
+    country: "Togo", lat: 8.6, lon: 1.1,
+    title: "AJVDEC",
     date: "Juin → Août 2025",
     summary: "Conception d’un carnet de santé numérique pour une association au Togo.",
     supervisorName: "Julien Esso",
@@ -156,6 +158,14 @@ const experiences = [
     supervisorLabel: "YouTube : @codeurauchapeau",
     project: "Création d’un carnet de santé numérique pour l’association AJVDEC au Togo, avec un travail centré sur la structuration des dossiers patients et la facilité d’accès aux informations médicales.",
     tools: ["Conception applicative", "Données de santé", "Organisation des dossiers"],
+  },
+  {
+    country: "France", lat: 46.6, lon: 2.4,
+    title: "CY Tech",
+    date: "Formation",
+    summary: "Étudiant ingénieur à CY Tech, passionné de cybersécurité.",
+    logo: "/ressources/cytech-logo.png",
+    logoAlt: "CY Tech",
   },
 ];
 

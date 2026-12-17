@@ -1,0 +1,67 @@
+.experience-gallery.atlas { grid-template-rows:auto auto; gap:clamp(16px,3vh,36px) }
+.atlas .experience-header { display:flex; align-items:center; justify-content:space-between }
+.atlas .experience-arrows button { border-color:var(--edge); color:var(--text); background:var(--raised); cursor:pointer }
+.atlas .experience-arrows button:hover { color:var(--sky); background:var(--sun) }
+.atlas-stage {
+  display:grid; grid-template-columns:54% 46%; background:var(--surface);
+  border:1px solid var(--edge); border-radius:24px; overflow:hidden;
+}
+.atlas-view {
+  position:relative; min-height:min(60dvh,590px);
+  background:radial-gradient(ellipse at 42% 45%,#353077,transparent 64%),linear-gradient(130deg,#17152c,#0c0b1c);
+}
+.atlas-view canvas { position:absolute; inset:0; width:100%; height:100%; touch-action:pan-y pinch-zoom; cursor:grab }
+.atlas-view canvas:active { cursor:grabbing }
+.atlas-view span { position:absolute; color:#d5ceff; font:500 .69rem var(--mono); letter-spacing:.06em; pointer-events:none }
+.atlas-coords { top:5%; left:5% }
+.atlas-hint { bottom:5%; right:5% }
+.atlas-view canvas[hidden] ~ .atlas-hint { display:none }
+.atlas-panel { padding:clamp(20px,3.3vw,54px); display:grid; grid-template-rows:auto 1fr; gap:3dvh; align-items:center; min-width:0 }
+.atlas-stops { display:flex; justify-content:space-between; position:relative }
+.atlas-stops::before { content:""; position:absolute; background:var(--edge); top:10px; height:1px; inset-inline:7% }
+.atlas-stops button {
+  position:relative; color:var(--subtle); font:600 clamp(.78rem,1.1vw,1rem) var(--display);
+  border:none; padding:0 4px 6px; background:none; cursor:pointer;
+}
+.atlas-stops button::before {
+  content:""; display:block; margin:5px auto 10px; width:10px; height:10px;
+  background:var(--subtle); border-radius:50%; box-shadow:0 0 0 5px var(--surface);
+  transition:transform .35s;
+}
+.atlas-stops button:is(:hover,[aria-pressed=true]) { color:var(--sun) }
+.atlas-stops button:is(:hover,[aria-pressed=true])::before {
+  background:currentColor; transform:scale(1.25); box-shadow:0 0 0 4px var(--surface),0 0 0 5px currentColor;
+}
+.atlas .atlas-meta { display:flex; align-items:center; justify-content:space-between; min-height:36px; text-transform:uppercase; color:var(--sun); letter-spacing:.1em; font:600 .75rem var(--mono) }
+.atlas-meta img { max-width:80px; height:34px; object-fit:contain }
+.atlas article h3 { margin:1.6dvh 0; font:650 clamp(2rem,min(3.5vw,5.6dvh),3.7rem)/1.04 var(--display); letter-spacing:-.05em; color:var(--text) }
+.atlas article p { margin:0; color:var(--subtle); line-height:1.5 }
+.atlas article .atlas-date { color:var(--band); font:500 .9rem var(--mono) }
+.atlas article .atlas-copy { margin:2dvh 0 1dvh; font-size:clamp(.95rem,1.25vw,1.15rem) }
+.atlas .experience-more summary,.atlas .experience-more a { color:var(--sun); font-size:.84rem }
+.atlas .experience-more p { margin-bottom:12px }
+@media(prefers-reduced-motion:no-preference) {
+  .atlas article { animation:atlas-enter .52s var(--ease) backwards }
+  @keyframes atlas-enter { from { opacity:0; transform:translateY(12px) } }
+}
+@media(max-width:760px) and (orientation:portrait) {
+  .atlas-stage { grid-template-columns:1fr; border-radius:16px }
+  .atlas-view { min-height:clamp(165px,32dvh,360px) }
+  .atlas-panel { padding:16px 20px; gap:1.2dvh; min-height:270px }
+  .atlas .atlas-meta { min-height:20px; font-size:.62rem }
+  .atlas-meta img { height:20px }
+  .atlas article h3 { margin:7px 0; font-size:clamp(1.4rem,6.1vw,2rem) }
+  .atlas article .atlas-copy { margin:10px 0 0; font-size:.88rem }
+  .atlas article .atlas-date { font-size:.75rem }
+  .atlas-view span { font-size:.54rem }
+  .atlas .experience-arrows { gap:4px }
+  .atlas .experience-arrows button { width:34px; height:34px; font-size:1rem }
+}
+@media(max-height:550px) and (orientation:landscape) {
+  .atlas-panel { padding:12px; gap:6px }
+  .atlas article h3 { font-size:1.3rem }
+  .atlas .atlas-meta,.atlas article .atlas-date,.atlas-view span { font-size:.61rem; min-height:0 }
+  .atlas-meta img { height:16px }
+  .atlas article .atlas-copy { font-size:.78rem }
+  .atlas-view { min-height:45dvh }
+}
