@@ -13,6 +13,24 @@ export default function ProjectGallery({ projects }) {
   const shelf = useRef(null);
   useEffect(() => {
     const row = shelf.current;
+    if (!window.IntersectionObserver) return;
+    let disposed = false, release;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      observer.disconnect();
+      import("./cartridgeShelf").then(({mountShelf}) => {
+        if (!disposed) release = mountShelf(row);
+      }).catch(() => { /* Keep the illustrated buttons if the 3D chunk is offline. */ });
+    }, { rootMargin:"200px" });
+    observer.observe(row);
+    return () => {
+      disposed = true;
+      observer.disconnect();
+      release?.();
+    };
+  }, []);
+  useEffect(() => {
+    const row = shelf.current;
     const item = row.children[active];
     const center = () => {
       if (row.scrollWidth <= row.clientWidth) return;
@@ -117,8 +135,11 @@ export default function ProjectGallery({ projects }) {
           <button type="button" className="mini-cart" key={project.href}
             aria-label={project.title} title={project.title} aria-pressed={active === index}
             style={{"--tint":covers[index].accent, "--position":index}} onClick={() => goTo(index, true)}>
-            <img src={covers[index].url} alt="" />
-            <span><Decode>{covers[index].name}</Decode></span>
+            <span className="cart-object" aria-hidden="true">
+              <canvas width="320" height="320" />
+              <img src={covers[index].url} alt="" />
+            </span>
+            <span className="cart-caption"><Decode>{covers[index].name}</Decode></span>
           </button>
         ))}
       </div>
