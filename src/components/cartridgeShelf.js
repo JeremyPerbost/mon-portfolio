@@ -1,3 +1,4 @@
+import { studioLight } from "./studioLight";
 import * as T from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { covers } from "./cartridgeArt";
@@ -17,6 +18,7 @@ export function mountShelf(row) {
   rim.position.set(3,3,-2);
   scene.add(key, rim, new T.HemisphereLight(0xfaf8ff,0xa18ecb,1.9));
 
+  const studio = studioLight(key,rim);
   let renderer, model, cart, decal, accent, frame, last;
   let visible = false;
   const slots = Array.from(row.children, (button, index) => ({
@@ -40,6 +42,7 @@ export function mountShelf(row) {
       cart.rotation.set(slot.pitch,slot.yaw,0,"YXZ");
       decal.material.map = slot.texture;
       accent.color.set(covers[slot.index].accent);
+      studio.aim((.12-slot.yaw)*1.6,(.06-slot.pitch)*2);
       renderer.render(scene,camera);
       const {ctx} = slot;
       ctx.clearRect(0,0,size,size);
@@ -76,6 +79,9 @@ export function mountShelf(row) {
       decal = new T.Mesh(new T.PlaneGeometry(2.62,1.77),new T.MeshBasicMaterial());
       decal.position.set(0,.104,.324);
       cart.add(decal);
+      cart.traverse(node => {
+        if (node.isMesh) studio.coat(node.material,node===decal ? .17 : .09);
+      });
       scene.add(cart);
       // Load SVGs at their intrinsic dimensions, independent of the fallback's CSS size.
       const loader = new T.TextureLoader();

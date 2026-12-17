@@ -1,3 +1,4 @@
+import { followLight, studioLight } from "./studioLight";
 import { useEffect, useRef } from "react";
 import * as T from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
@@ -28,6 +29,7 @@ export default function CartridgeConsole({ index, title }) {
     const rim = new T.DirectionalLight(0xbbaaff,3.5);
     rim.position.set(3,4,-3);
     scene.add(key,rim,new T.HemisphereLight(0xfffaff,0x927cbb,1.8));
+    const studio = studioLight(key,rim);
     let renderer, cart, decal, accent, loading=false, visible=false, disposed=false;
     let current=-1, target=0, frame, start=0, tilt=0;
     const textures = new Map();
@@ -95,9 +97,16 @@ export default function CartridgeConsole({ index, title }) {
         decal=new T.Mesh(new T.PlaneGeometry(2.62,1.77),new T.MeshBasicMaterial());
         decal.position.set(0,.104,.324);
         cart.add(decal);
+        model.traverse(node => {
+          if (node.isMesh) studio.coat(node.material,node===decal ? .17 : .085);
+        });
         play(target);
       },undefined,()=>canvas.classList.remove("loaded"));
     }
+    const unfollow=followLight((x,y)=>{
+      studio.aim(x,y);
+      if (visible && current>=0 && performance.now()-start>=930) renderer.render(scene,camera);
+    });
     control.current=play;
     const observer=new IntersectionObserver(([entry])=>{
       visible=entry.isIntersecting;
@@ -112,6 +121,7 @@ export default function CartridgeConsole({ index, title }) {
     canvas.onpointermove=e=>{ tilt=e.offsetX/canvas.clientWidth-.5; };
     return ()=>{
       disposed=true;
+      unfollow();
       control.current=null;
       cancelAnimationFrame(frame);
       sizes.disconnect();

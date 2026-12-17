@@ -1,3 +1,4 @@
+import { studioLight } from "./studioLight";
 import * as T from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 
@@ -30,6 +31,7 @@ export function mountPins(root) {
   const edge = new T.DirectionalLight(0xcddeff,2.1);
   edge.position.set(4,-2,1);
   scene.add(key,edge,new T.HemisphereLight(0xffffff,0xdbbcff,1.18));
+  const studio = studioLight(key,edge);
   const pivot = new T.Group();
   scene.add(pivot);
   const materials = new Set();
@@ -62,6 +64,7 @@ export function mountPins(root) {
       pin.dirty = t < 1 || Math.abs(targetX-pin.pitch)+Math.abs(targetY-pin.yaw)>.003;
       pivot.rotation.set(pin.pitch,pin.yaw+spin,pin.direction*.048,"YXZ");
       pivot.add(pin.mesh);
+      studio.aim(-pin.yaw*1.35,-pin.pitch*1.5);
       renderer.render(scene,camera);
       pivot.remove(pin.mesh);
       const {ctx} = pin;
@@ -94,6 +97,9 @@ export function mountPins(root) {
             if (child.material.name.startsWith("PinEnamel")) {
               child.material = new T.MeshPhongMaterial({map:texture,shininess:60,specular:0x444444});
               materials.add(child.material);
+              studio.coat(child.material,.21);
+            } else {
+              studio.coat(child.material,.63);
             }
           });
           pin.mesh = mesh;

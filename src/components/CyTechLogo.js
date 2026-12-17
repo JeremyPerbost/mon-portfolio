@@ -1,3 +1,4 @@
+import { studioLight } from "./studioLight";
 import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import * as THREE from "three";
@@ -28,6 +29,7 @@ export default function CyTechLogo({ scheme }) {
     edge.position.set(4,2,-2);
     scene.add(key,edge,new THREE.HemisphereLight(0xffffff,0xaaaaff,1.65));
 
+    const studio = studioLight(key,edge);
     let model, frame, last, disposed = false;
     let active = false, previous = Infinity, direction = 1, progress = 0;
     let aimX = 0, aimY = 0;
@@ -73,6 +75,7 @@ export default function CyTechLogo({ scheme }) {
       const rotation = model.rotation;
       rotation.x = reduced.matches ? 0 : rotation.x+(aimX-rotation.x)*ease;
       rotation.y = reduced.matches ? 0 : rotation.y+(aimY-rotation.y)*ease;
+      studio.aim(rotation.y/.49,-rotation.x/.31);
       pixels.render(scene,camera,progress,direction);
       const moving = Math.abs(aimX-rotation.x)+Math.abs(aimY-rotation.y)>.0005;
       if (!reduced.matches && (moving || progress<1)) schedule();
@@ -104,6 +107,9 @@ export default function CyTechLogo({ scheme }) {
     new GLTFLoader().load("/ressources/models/cytech.glb", ({scene:logo}) => {
       if (disposed) { release(logo); return; }
       model = logo;
+      model.traverse(mesh => {
+        if (mesh.isMesh) studio.coat(mesh.material,mesh.material.name==="Graphite" ? .19 : .29);
+      });
       scene.add(model);
       slot.classList.add("ready");
       paint();

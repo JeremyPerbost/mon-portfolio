@@ -90,3 +90,19 @@ body[data-theme="hero"] .ambient-grid {
     transition: none;
   }
 }
+
+/* A composited pool of light stays behind all text and controls. */
+.studio-glow {
+  position:absolute;
+  width:76vmax;
+  height:76vmax;
+  left:-38vmax;
+  top:-38vmax;
+  background:radial-gradient(closest-side,var(--band),transparent 92%);
+  opacity:.14;
+  will-change:transform;
+}
+[data-scheme=light] .studio-glow { background:radial-gradient(closest-side,#ffb062,transparent 92%); opacity:.24 }
+@media (prefers-reduced-motion:reduce), (hover:none) {
+  .studio-glow { display:none }
+}

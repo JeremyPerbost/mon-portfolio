@@ -1,3 +1,4 @@
+import { followLight, studioLight } from "./studioLight";
 import { useEffect, useRef } from "react";
 import * as T from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
@@ -105,6 +106,18 @@ export default function Workstation({ night, toggleScheme }) {
     const rim=new T.DirectionalLight(0x968aff,2.5);
     rim.position.set(4,4,-4);
     scene.add(rim);
+    const studio=studioLight(key,rim);
+    rig.children.forEach(mesh=>{
+      if (mesh===screen) studio.coat(mesh.material,.14);
+      else {
+        mesh.material.roughness=.54;
+        studio.coat(mesh.material,.046);
+      }
+    });
+    const phosphor=new T.PointLight(0x70defe,1.35,3.8,2);
+    phosphor.position.set(0,.15,1.75);
+    rig.add(phosphor);
+    const unfollow=followLight(studio.aim);
     let frame,visible=false,x=0,y=0,last=-100;
     rig.rotation.y=-.44;
     function draw(ms) {
@@ -113,6 +126,7 @@ export default function Workstation({ night, toggleScheme }) {
       rig.rotation.x+=(y-rig.rotation.x)*.07;
       rig.position.y=.075*Math.sin(t*1.45);
       if(ms-last>50 || motion.matches){
+        phosphor.color.setHex(canvas.dataset.night==="true"?0x70defe:0xff8364);
         landscape(ctx,t,canvas.dataset.night==="true");
         texture.needsUpdate=true;
         last=ms;
@@ -149,6 +163,8 @@ export default function Workstation({ night, toggleScheme }) {
       changes.disconnect();
       motion.removeEventListener("change",refresh);
       canvas.onpointerleave=canvas.onpointermove=null;
+      unfollow();
+      rig.remove(phosphor);
       rig.children.forEach(m=>{m.geometry.dispose();m.material.dispose();});
       texture.dispose();
       renderer.dispose();
