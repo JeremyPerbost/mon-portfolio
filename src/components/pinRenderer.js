@@ -10,6 +10,8 @@ function printLogo(image) {
   ctx.fillRect(0,0,384,384);
   ctx.drawImage(image,64,64,256,256);
   const texture = new T.CanvasTexture(paper);
+  // glTF UVs already use the top-left image origin.
+  texture.flipY = false;
   texture.colorSpace = T.SRGBColorSpace;
   texture.repeat.set(2/3,2/3);
   texture.offset.set(1/6,1/6);
@@ -25,9 +27,9 @@ export function mountPins(root) {
   const scene = new T.Scene();
   const key = new T.DirectionalLight(0xfff0d7,2.1);
   key.position.set(-2,4,5);
-  const edge = new T.DirectionalLight(0xcddeff,3);
+  const edge = new T.DirectionalLight(0xcddeff,2.1);
   edge.position.set(4,-2,1);
-  scene.add(key,edge,new T.HemisphereLight(0xffffff,0xdbbcff,1.35));
+  scene.add(key,edge,new T.HemisphereLight(0xffffff,0xdbbcff,1.18));
   const pivot = new T.Group();
   scene.add(pivot);
   const materials = new Set();
@@ -52,7 +54,7 @@ export function mountPins(root) {
       if (!pin.mesh || !pin.dirty) continue;
       const active = !reduced.matches && (pin.hover || pin.button.matches(":focus-visible"));
       const targetX = active ? pin.y*.55 : .18;
-      const targetY = active ? -pin.x*.66 : pin.direction*.24;
+      const targetY = active ? -pin.x*.66 : pin.direction*.31;
       pin.pitch += (targetX-pin.pitch)*ease;
       pin.yaw += (targetY-pin.yaw)*ease;
       const t = pin.start && !reduced.matches ? Math.min(1,Math.max(0,(now-pin.start)/880)) : 1;

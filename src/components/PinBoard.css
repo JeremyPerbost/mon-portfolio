@@ -105,7 +105,7 @@
   .pin-tray h3 svg { width:18px }
   .pin-row { padding:.65dvh 3px; margin:6px; border-radius:10px; row-gap:.55dvh }
   .pin-tray:first-child .pin-row { grid-template-columns:repeat(4,minmax(0,1fr)) }
-  .skill-pin { gap:0; font-size:clamp(.53rem,2.35vw,.8rem); letter-spacing:-.025em }
+  .skill-pin { gap:0; font-size:clamp(.58rem,2.65vw,.8rem); letter-spacing:-.025em }
 }
 @media(orientation:landscape) and (max-height:570px) {
   .pin-board { --diameter:10.4dvh; gap:6px }
