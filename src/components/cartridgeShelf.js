@@ -77,17 +77,17 @@ export function mountShelf(row) {
       decal.position.set(0,.104,.324);
       cart.add(decal);
       scene.add(cart);
+      // Load SVGs at their intrinsic dimensions, independent of the fallback's CSS size.
+      const loader = new T.TextureLoader();
+      const anisotropy = Math.min(4,renderer.capabilities.getMaxAnisotropy());
       for (const slot of slots) {
-        const image = slot.button.querySelector("img");
-        const ready = () => {
-          if (!image.naturalWidth || slot.texture) return;
-          slot.texture = new T.Texture(image);
-          slot.texture.colorSpace = T.SRGBColorSpace;
-          slot.texture.needsUpdate = true;
+        loader.load(covers[slot.index].url, texture => {
+          if (events.signal.aborted) { texture.dispose(); return; }
+          texture.colorSpace = T.SRGBColorSpace;
+          texture.anisotropy = anisotropy;
+          slot.texture = texture;
           refresh(slot);
-        };
-        if (image.complete) ready();
-        else listen(image, "load", ready);
+        });
       }
     });
   }
