@@ -1,15 +1,25 @@
-.cy-logo { position:relative; width:min(240px,36dvh,100%); aspect-ratio:16/9 }
-.cy-logo canvas,.cy-logo img { position:absolute; inset:0; width:100%; height:100%; object-fit:contain }
-.cy-logo canvas { opacity:0; filter:drop-shadow(0 8px 9px #0e102732); transition:opacity .32s }
-.cy-logo canvas.ready { opacity:1 }
-.cy-logo canvas.ready + img { display:none }
-.cy-logo img { background:#fff; border-radius:10px }
+.cy-logo {
+  width:min(100%,560px,64dvh);
+  aspect-ratio:1.9;
+  position:relative;
+  justify-self:center;
+}
+.cy-logo img { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; background:white; border-radius:10px }
+.cy-logo.ready img { display:none }
+.cy-pixels {
+  position:fixed;
+  z-index:12;
+  pointer-events:none;
+  transform:translate(-50%,-50%);
+  filter:drop-shadow(0 10px 12px #0e102732);
+}
+.section .about-text { min-width:0; grid-template-columns:minmax(0,1fr); gap:clamp(12px,2.4dvh,24px) }
 .section-heading > .lettering { color:inherit }
 .lettering > span,.title-dot,.hero-title__period { display:inline-block }
 .section-heading .lettering { white-space:nowrap }
 @media(max-width:760px) {
-  .cy-logo { width:min(42vw,22dvh) }
-  .section .about-text { min-width:0 }
+  .cy-logo { width:min(100%,39dvh) }
+  .section .about-text { gap:10px }
 }
 @media(prefers-reduced-motion:no-preference) {
   .section { --step:24px; --tilt:9deg; --ease:cubic-bezier(.19,.85,.26,1) }
@@ -39,7 +49,7 @@
   }
   .on-stage :is(.title-dot,.hero-title__period) { animation:dot-in .42s .74s backwards }
   .on-stage .section-heading::before { transform-origin:left; animation:bar-in .48s var(--ease) backwards }
-  .on-stage :is(.hero-eyebrow,.lead,.hero-actions,.activity-dock,.section-body,.cy-logo,
+  .on-stage :is(.hero-eyebrow,.lead,.hero-actions,.activity-dock,.section-body,
     .experience-slide:not([inert]) .experience-date,.experience-slide:not([inert]) .experience-details__copy,
     .project-slide:not([inert]) .project-tagline,.project-slide:not([inert]) .project-stack,
     .project-picker,.project-select,.contact-pitch,.contact-field,.contact-submit,.contact-links) {
@@ -48,7 +58,7 @@
   }
   .hero-eyebrow { --delay:0ms }
   .lead,.section-body,.contact-links,.project-stack { --delay:215ms }
-  .hero-actions,.cy-logo,.contact-submit { --delay:320ms }
+  .hero-actions,.contact-submit { --delay:320ms }
   .activity-dock { --delay:395ms }
   .on-stage .workstation { animation:boot .94s var(--ease) backwards }
   .on-stage .about-media { animation:panel-in .55s var(--ease) backwards }
@@ -134,4 +144,16 @@
   0%,78% { color:transparent }
   79% { color:var(--sun) }
   100% { color:inherit }
+}
+
+@media (max-height:700px) and (max-width:760px) {
+  .section .about-media { max-width:19dvh }
+  .section .about { gap:2.6dvh }
+  .section .about-text { gap:7px }
+  .section-about .about-text .section-body { line-height:1.35; font-size:.92rem }
+  .cy-logo { width:min(100%,33dvh) }
+}
+@media (max-height:540px) and (orientation:landscape) {
+  .cy-logo { width:min(100%,48dvh) }
+  .section-about .about-text .section-body { line-height:1.25; font-size:.85rem }
 }
